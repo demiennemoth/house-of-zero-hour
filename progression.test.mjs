@@ -116,3 +116,19 @@ for (let id = 0; id < 3; id++) {
   step("leave");
 }
 console.log("Ward, guardians and replay OK");
+
+for (let r = 0; r < 3; r++) {
+  const visitor = fresh();
+  visitor.hp = 60;
+  play(visitor, "go", 0, "", []);
+  visitor.event.r = r;
+  play(visitor, "useProp", 0, "", []);
+  assert.ok(visitor.event.used && !visitor.b);
+  assert.throws(() => play(visitor, "useProp", 0, "", []));
+  play(visitor, "flip", 0, "", []);
+  play(visitor, "fight", 0, "", []);
+  assert.equal(visitor.b.power, r === 2 ? 4 : 8);
+  assert.equal(visitor.b.bonus, r === 1 ? 12 : 0);
+  assert.equal(visitor.hp, [90, 48, 60][r]);
+}
+console.log("Landing interactions OK");

@@ -24,3 +24,10 @@ convert generated_images/exec-c8f2* -crop 792x724+656+0 +repage -bordercolor bla
 convert generated_images/exec-e6ab* -quality 89 docs/infirmary.webp
 convert generated_images/exec-9e2c* -quality 89 docs/infirmary-mobile.webp
 convert generated_images/exec-c654* -bordercolor black -border 1 -alpha set -channel RGBA -fuzz 6% -fill none -draw 'color 0,0 floodfill' -trim +repage -resize x810 -quality 92 docs/medicine.webp
+convert generated_images/exec-2c0b* -quality 90 docs/lift-tall.webp
+convert generated_images/exec-d833* -quality 90 docs/lift-wide.webp
+convert generated_images/exec-4b9b* -crop 3x2@ +repage -bordercolor black -border 1 -alpha set -channel RGBA -fuzz 6% -fill none -draw 'color 0,0 floodfill' -trim +repage -resize 420x480 -quality 91 docs/prop%d.webp
+mv docs/prop3.webp docs/fusebox.webp
+mv docs/prop4.webp docs/brass.webp
+mv docs/prop5.webp docs/callbell.webp
+convert docs/brass.webp -crop 350x350+0+0 +repage docs/brass.webp

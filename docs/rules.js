@@ -219,7 +219,7 @@ function play(p, a, i, t, all, db) {
     return msg + " · Ответ −" + loss;
   }
   let it = items[i];
-  if (p.event) check(["fight", "flip", "resetGrid"].includes(a));
+  if (p.event) check(["fight", "flip", "resetGrid", "useProp"].includes(a));
   switch (a) {
     case "shuffle": {
       const deck = [3, 4, 8, 12, 15, 23, 3, 4, 8, 12, 15, 23];
@@ -378,26 +378,34 @@ function play(p, a, i, t, all, db) {
       check(finiteFloor(i) && i <= p.stage && p.hp > 1);
       p.event = { ...puzzle(), f: i, r: Math.floor(Math.random() * 3) };
       break;
+    case "useProp":
     case "fight": {
-      let { f, r, solved, night, curse } = p.event;
-      check(i == 0 || i == 1);
-      if (i) {
-        if (r == 0) {
+      const e = p.event;
+      check(e && (i === 0 || i === 1));
+      let { f, r, solved, night, curse } = e;
+      if (a === "useProp" || i === 1) {
+        check(!e.used);
+        if (r === 0) {
           pay(8);
           heal(30);
         }
-        if (r == 1) {
+        if (r === 1) {
           check(p.hp > 12);
           p.hp -= 12;
         }
-        if (r == 2) {
-          pay(10);
-        }
+        if (r === 2) pay(10);
+        e.used = true;
+        if (a === "useProp")
+          return [
+            "Тишина куплена. В голове снова слышно часы.",
+            "Кровь принята. Премия после победы.",
+            "Ворон вычеркнул вас из донесения.",
+          ][r];
       }
       delete p.event;
       let hp = night ? 95 + 30 * p.night : [52, 92, 155, 205][f];
       p.b = {
-        bonus: (i && r == 1 ? 12 : 0) + (solved ? 15 : 0),
+        bonus: (e.used && r == 1 ? 12 : 0) + (solved ? 15 : 0),
         solved,
         night,
         curse,
@@ -409,7 +417,7 @@ function play(p, a, i, t, all, db) {
         face: f == 3 ? p.face : 3 + f,
         power:
           (night ? 12 + 3 * p.night : [8, 13, 19, 24][f]) -
-          (i && r == 2 ? 4 : 0),
+          (e.used && r == 2 ? 4 : 0),
         turn: 0,
         focus: solved ? 2 : coat === 21 ? 1 : 0,
       };

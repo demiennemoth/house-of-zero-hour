@@ -1683,3 +1683,493 @@ main.infirmary.room .actor {
     bottom: 30%;
   }
 }
+
+/* The lift, landings and arena are full scenes. */
+body:has(.location) #credits {
+  display: none;
+}
+main.location {
+  min-height: 0;
+}
+main.map:before {
+  background: url(lift-wide.webp) center/100% 100%;
+}
+main.map:after {
+  background: linear-gradient(transparent 65%, #000c);
+  box-shadow: inset 0 0 7vw #000;
+}
+.liftTitle,
+.titleScene,
+.liftFoot,
+.caption,
+.encounter,
+.tabletop,
+.breaker,
+.relic {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  text-align: center;
+}
+.liftTitle,
+.titleScene {
+  top: 3%;
+  width: 100%;
+  text-shadow:
+    0 2px 6px black,
+    0 1px 12px black;
+}
+.liftTitle {
+  top: 21%;
+  background: radial-gradient(ellipse, #000e, transparent 65%);
+}
+.liftTitle small,
+.titleScene small {
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #dcc795;
+  font-size: 0.75em;
+}
+.liftTitle h2,
+.titleScene h2 {
+  margin: 0;
+  color: #ffebc4;
+  font-size: clamp(23px, 2.4vw, 44px);
+}
+.map .actor {
+  left: 32%;
+  height: 55%;
+  bottom: 13%;
+}
+.console {
+  position: absolute;
+  top: 48%;
+  right: 13%;
+  translate: 0 -50%;
+  padding: 0.55em 0.75em;
+  background: linear-gradient(90deg, #090908, #221e19 50%, #0a0907);
+  border: 4px ridge #866846;
+  box-shadow:
+    inset 0 0 0 3px #070706,
+    0 4px 15px #000;
+}
+.stop,
+.call,
+.prop,
+.powerBox,
+.challenge {
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.stop {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  text-align: left;
+  width: 100%;
+  padding: 0.35em 0;
+  white-space: nowrap;
+  color: #f5dcad;
+}
+.stop + .stop {
+  border-top: 1px solid #66543e88;
+}
+.dial {
+  display: grid;
+  place-items: center;
+  width: clamp(50px, 9vh, 98px);
+  aspect-ratio: 1;
+  background: url(brass.webp) center/contain no-repeat;
+  font-size: 1.28em;
+  color: #ffde92;
+}
+.active .dial {
+  filter: drop-shadow(0 0 7px #ffae46aa);
+  text-shadow: 0 0 9px #ff9300;
+}
+.unlit {
+  filter: grayscale(1);
+  opacity: 0.68;
+}
+.liftRoutes {
+  position: absolute;
+  right: 11%;
+  bottom: 9%;
+  display: flex;
+  gap: 2em;
+}
+.call {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  font-size: 0.94em;
+  color: #ffedc5;
+  filter: drop-shadow(0 2px 4px #000);
+}
+.call img {
+  height: 10dvh;
+  max-width: 22vw;
+}
+.call.unlit {
+  opacity: 0.77;
+  filter: grayscale(1);
+}
+.liftFoot {
+  bottom: 2%;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  white-space: nowrap;
+}
+.liftFoot small {
+  color: #f1dfbf;
+}
+.travel:before {
+  animation: ride 0.64s forwards;
+}
+.travel .console,
+.travel .actor,
+.travel .liftRoutes {
+  opacity: 0.5;
+}
+.arrival {
+  animation: arrive 0.48s;
+}
+@keyframes ride {
+  45% {
+    transform: translateY(-1.5%);
+    filter: brightness(0.7);
+  }
+  100% {
+    transform: translateY(3%);
+    filter: brightness(0);
+  }
+}
+@keyframes arrive {
+  from {
+    filter: brightness(0.15);
+  }
+  to {
+    filter: brightness(1);
+  }
+}
+.hunts .enemy,
+.prize .enemy {
+  left: 50%;
+  height: 55%;
+  bottom: 29%;
+  pointer-events: none;
+}
+.prev,
+.next {
+  position: absolute;
+  top: 41%;
+  font: 2.4em Georgia;
+  padding: 0.05em 0.38em;
+  border-radius: 50%;
+  border: 3px ridge #b69a69;
+}
+.prev {
+  left: 10%;
+}
+.next {
+  right: 10%;
+}
+.caption,
+.encounter {
+  bottom: 0;
+  padding: 4em 3% 2dvh;
+  width: 100%;
+  background: linear-gradient(transparent, #030303ed 35%, #030303);
+  pointer-events: none;
+}
+.caption button,
+.encounter button {
+  pointer-events: auto;
+}
+.caption p {
+  margin: 0.45em auto;
+  max-width: 38em;
+}
+.caption small,
+.encounter small {
+  display: block;
+  color: #ecd5b0;
+  margin: 0.35em auto;
+}
+.relic {
+  top: 22%;
+  height: 40%;
+  filter: drop-shadow(0 0 32px #000);
+}
+.relic img {
+  height: 100%;
+  max-width: 85vw;
+}
+.landing .actor {
+  left: 27%;
+  bottom: 20%;
+  height: 47%;
+}
+.prop,
+.powerBox {
+  position: absolute;
+  translate: -50% 0;
+  filter: drop-shadow(0 4px 6px #000);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.prop {
+  left: 71%;
+  bottom: 25%;
+}
+.powerBox {
+  left: 46%;
+  top: 23%;
+}
+.prop img {
+  height: 39dvh;
+  max-width: 36vw;
+  object-position: bottom;
+}
+.powerBox img {
+  height: 17dvh;
+}
+.prop span,
+.powerBox span {
+  white-space: nowrap;
+  padding: 0.2em 0.8em;
+  border: 1px solid #796349;
+  background: #020202e8;
+  color: #ffdc9b;
+}
+.prop span:before,
+.powerBox span:before {
+  content: "◆ ";
+  color: #d39c55;
+}
+.prop.used img {
+  filter: grayscale(0.85);
+}
+.encounter {
+  padding-top: 2em;
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.encounter small {
+  width: 100%;
+}
+.challenge {
+  display: flex;
+  align-items: center;
+  gap: 0.85em;
+  background: linear-gradient(90deg, #170505, #541c15, #170505);
+  border: 3px ridge #ad8558;
+  padding: 0.15em 1em;
+  color: #ffe1b0;
+}
+.challenge img {
+  width: 2.8em;
+  height: 3em;
+  object-fit: cover;
+  object-position: top;
+}
+.examining .prop {
+  left: 50%;
+  bottom: 30%;
+  cursor: pointer;
+}
+.examining .prop img {
+  height: 45dvh;
+  max-width: 80vw;
+}
+.examining .actor,
+.wiring .actor,
+.wiring header,
+.wiring .tools,
+.wiring .profile {
+  display: none;
+}
+.wiring:before {
+  filter: brightness(0.4) blur(4px);
+}
+.breaker,
+.tabletop {
+  top: 50%;
+  translate: -50% -50%;
+  width: min(94%, 560px);
+  max-height: 98%;
+  overflow: auto;
+  padding: 1em;
+  text-shadow:
+    0 2px 4px #000,
+    0 0 6px #000;
+}
+.breaker .switches {
+  padding: 4%;
+  width: min(75vw, 45dvh);
+  border: 8px ridge #70513c;
+  background: linear-gradient(100deg, #181412, #443c32, #13110e);
+  box-shadow:
+    inset 0 0 30px #000,
+    0 5px 20px #000;
+}
+.breaker .switches button {
+  border: 3px ridge #806044;
+  box-shadow:
+    0 3px 4px #000,
+    inset 0 0 6px #000;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #817564,
+    #241e17 20%,
+    #080706 69%
+  );
+}
+.breaker .switches .lit {
+  background: radial-gradient(
+    circle at 38% 30%,
+    white,
+    #ffda76 30%,
+    #dc760c 60%,
+    #491b03
+  );
+  box-shadow: 0 0 14px #ff930055;
+}
+main.memory:before {
+  background:
+    linear-gradient(#0005, #0009),
+    url(archive.webp) center/cover;
+}
+.tabletop {
+  background: radial-gradient(ellipse, #080604e8, transparent 85%);
+}
+.tabletop small {
+  color: white;
+}
+@media (max-aspect-ratio: 1/1) {
+  main.map:before {
+    background-image: url(lift-tall.webp);
+  }
+  .map .actor {
+    left: 21%;
+    height: 47%;
+    bottom: 13%;
+  }
+  .liftTitle {
+    top: 16.5%;
+  }
+  .liftTitle small {
+    font-size: 0.64em;
+  }
+  .console {
+    right: 3.5%;
+    top: 47%;
+    padding: 0.3em 0.55em;
+    font-size: clamp(12px, 3.55vw, 18px);
+  }
+  .stop {
+    gap: 0.45em;
+    padding: 0.35em 0;
+  }
+  .dial {
+    width: clamp(42px, 7.3dvh, 15vw);
+  }
+  .liftRoutes {
+    bottom: 11%;
+    left: 37%;
+    right: 1%;
+    justify-content: space-evenly;
+    gap: 0.45em;
+    font-size: clamp(11px, 3.35vw, 16px);
+  }
+  .call img {
+    height: 7.7dvh;
+  }
+  .call {
+    white-space: nowrap;
+  }
+  .liftFoot {
+    bottom: 1.2%;
+  }
+  .prev {
+    left: 0;
+  }
+  .next {
+    right: 0;
+  }
+  .prev,
+  .next {
+    font-size: 1.7em;
+    z-index: 2;
+  }
+  .hunts .enemy,
+  .prize .enemy {
+    height: 48%;
+    bottom: 36%;
+  }
+  .hunts .enemy .base,
+  .prize .enemy .base {
+    max-width: 86vw;
+  }
+  .caption {
+    padding: 3em 3% 2dvh;
+  }
+  .landing header {
+    top: 12%;
+    font-size: 1em;
+  }
+  .landing .actor {
+    height: 33%;
+    bottom: 22%;
+    left: 23%;
+  }
+  .landing .prop {
+    bottom: 22%;
+    left: 73%;
+    font-size: 0.87em;
+  }
+  .landing .prop img {
+    max-width: 42vw;
+    height: 30dvh;
+  }
+  .landing .powerBox {
+    left: 65%;
+    top: 25%;
+    font-size: 0.85em;
+  }
+  .landing .powerBox img {
+    height: 13dvh;
+  }
+  .landing.examining .prop {
+    left: 50%;
+    bottom: 33%;
+  }
+  .landing.examining .prop img {
+    height: 39dvh;
+    max-width: 78vw;
+  }
+  .challenge {
+    padding: 0.12em 0.65em;
+    gap: 0.4em;
+  }
+  .encounter {
+    gap: 0.2em;
+    font-size: 0.88em;
+  }
+  .encounter small {
+    margin: 0;
+  }
+  .tabletop,
+  .breaker {
+    padding: 0.5em;
+  }
+}

@@ -1,4 +1,4 @@
-import { fresh, play } from "./rules.js?v=eb9062d33731";
+import { fresh, play } from "./rules.js?v=a950ec0f46dc";
 const solo = !document.body.hasAttribute("data-online");
 const baseKey = "house-of-zero-hour.v1";
 let slot = Number(localStorage.getItem(baseKey + ".active")) || 0;
@@ -29,6 +29,7 @@ import {
   stats,
   items,
   floors,
+  enemies,
   quests,
   roles,
   curses,
@@ -106,6 +107,16 @@ async function action(a, i = 0, t) {
         view = "edit";
     }
     if (["go", "night", "fight", "leave"].includes(a)) grid = false;
+    if (["go", "night", "fight", "leave", "useProp"].includes(a))
+      inspecting = false;
+    if (a === "go" || a === "night") {
+      const dest = p.event.f;
+      const bg = new Image();
+      bg.src = "r" + ((dest + 1) % 4) + ".webp";
+      main.classList.add("travel");
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+        await new Promise((resolve) => setTimeout(resolve, 620));
+    }
     if (a === "night" || a === "guardian" || a === "leave") view = "";
     if (a === "buy" && i >= 19 && i < 25) {
       view = "bag";
@@ -144,7 +155,12 @@ async function action(a, i = 0, t) {
       view = "prize";
       note("");
     } else if (data.msg) note(data.msg);
+    if (a === "leave" && previous == null) {
+      view = "map";
+      note("");
+    }
     render();
+    if (a === "go" || a === "night") main.classList.add("arrival");
     if (a == "hit" && p.b) {
       $(".actor").classList.add("attack");
       $(".enemy").classList.add("pain");
@@ -447,41 +463,42 @@ function panel() {
       return stock(view == "shop");
     case "memory": {
       const m = p.memory;
-      return popup(
-        "Бюро воспоминаний",
+      return (
+        '<div class="tabletop"><h2>Бюро воспоминаний</h2>' +
         "<small>Найдите шесть пар за 12 попыток. Откройте две карточки, затем выберите следующую.</small>" +
-          (m
-            ? '<div class="deck">' +
-              m.deck
-                .map((id, i) => {
-                  const found = m.found.includes(i),
-                    shown = m.open.includes(i);
-                  return btn(
-                    found || shown
-                      ? pic(id)
-                      : '<img src="moth.svg" alt="Рубашка">',
-                    "card",
-                    i,
-                    found ? "matched" : "",
-                    found || !m.tries || (shown && m.open.length === 1),
-                  );
-                })
-                .join("") +
-              "</div><p>" +
-              (m.found.length === 12
-                ? "Все пары собраны"
-                : m.tries
-                  ? "Осталось попыток · " + m.tries
-                  : "Попытки кончились") +
-              "</p>"
-            : "") +
-          "<p>" +
-          (p.paidAt === p.wins
-            ? "Новая награда откроется после победы в бою."
-            : "Награда · 20 жетонов и 20 опыта") +
-          "</p>" +
-          btn(m ? "Перемешать" : "Разложить карты", "shuffle", 0, "primary") +
-          btn("В палату", "@room"),
+        (m
+          ? '<div class="deck">' +
+            m.deck
+              .map((id, i) => {
+                const found = m.found.includes(i),
+                  shown = m.open.includes(i);
+                return btn(
+                  found || shown
+                    ? pic(id)
+                    : '<img src="moth.svg" alt="Рубашка">',
+                  "card",
+                  i,
+                  found ? "matched" : "",
+                  found || !m.tries || (shown && m.open.length === 1),
+                );
+              })
+              .join("") +
+            "</div><p>" +
+            (m.found.length === 12
+              ? "Все пары собраны"
+              : m.tries
+                ? "Осталось попыток · " + m.tries
+                : "Попытки кончились") +
+            "</p>"
+          : "") +
+        "<p>" +
+        (p.paidAt === p.wins
+          ? "Новая награда откроется после победы в бою."
+          : "Награда · 20 жетонов и 20 опыта") +
+        "</p>" +
+        btn(m ? "Перемешать" : "Разложить карты", "shuffle", 0, "primary") +
+        btn("В палату", "@room") +
+        "</div>"
       );
     }
     case "slots":
@@ -607,70 +624,6 @@ function panel() {
           btn("Навыки", "@skills") +
           btn("Бюро памяти", "@memory"),
       );
-    case "prize": {
-      const { id, won, msg } = result;
-      return popup(
-        won ? "Победа · " + guardians[id][0] : "Поражение",
-        '<div class="reward">' +
-          art(31 + id) +
-          "</div><p>" +
-          msg +
-          "</p>" +
-          (won
-            ? "<p>" +
-              items[31 + id][0] +
-              " · " +
-              wards[id + 1] +
-              "</p>" +
-              btn("Осмотреть палату", "@themes", id + 1, "primary")
-            : btn("Отдохнуть", "rest")) +
-          btn("Другие боссы", "@hunts"),
-      );
-    }
-    case "hunts":
-      return popup(
-        "Особые боссы",
-        guardians
-          .map(([name, place, _, __, hint], id) => {
-            const open = guardianOpen(p, id),
-              { hp, power } = guardianStats(p, id);
-            return (
-              '<div class="hunt" style="background-image:linear-gradient(90deg,#03030355,#030303ed 29%),url(arena' +
-              id +
-              '.webp)">' +
-              pic("p" + (6 + id)) +
-              "<div><b>" +
-              name +
-              " · " +
-              (p.kills[id] + 1) +
-              "</b><br><small>" +
-              place +
-              " · " +
-              hp +
-              " ОЗ · удар " +
-              power +
-              "</small><br>" +
-              hint +
-              "<br><small>" +
-              (p.kills[id]
-                ? "Трофей добыт · реванш"
-                : "Награда · " + wards[id + 1]) +
-              "</small></div>" +
-              btn(
-                open ? "В бой" : "Закрыто",
-                "guardian",
-                id,
-                "primary",
-                !open || p.hp < 2,
-              ) +
-              "</div>"
-            );
-          })
-          .join("") +
-          "<small>Для следующего босса победите предыдущего и пройдите ещё один сюжетный этаж.</small><br>" +
-          btn("К лифту", "@map") +
-          btn("Отдохнуть", "rest"),
-      );
     case "decor":
       return popup(
         "Обустройство",
@@ -728,56 +681,6 @@ function panel() {
             .join("") +
           "</div>" +
           btn("В палату", "@room"),
-      );
-    case "map":
-      return popup(
-        "Клетка лифта",
-        btn(
-          "Особые боссы · " + p.kills.filter(Boolean).length + "/3",
-          "@hunts",
-          0,
-          "primary",
-        ) +
-          floors
-            .map((f, i) =>
-              i == 3 && !p.inv[9]
-                ? ""
-                : btn(
-                    pic([4, 9, 13, 3][i]) +
-                      (i == 3 ? "00" : "0" + (i + 1)) +
-                      "　" +
-                      f +
-                      "　<small>" +
-                      (i > p.stage
-                        ? "Закрыто"
-                        : i < p.stage
-                          ? "Пройдено"
-                          : "Исследовать") +
-                      "</small>",
-                    "go",
-                    i,
-                    "row " + (p.stage == i ? "primary" : ""),
-                    i > p.stage || p.hp < 2,
-                  ),
-            )
-            .join("") +
-          (p.hp < 2
-            ? btn("Восстановить силы", "rest")
-            : "<small>Победите хранителя, чтобы подняться выше.</small>") +
-          (p.stage
-            ? btn(
-                pic(5) +
-                  "Ночная смена № " +
-                  (p.night + 1) +
-                  "<br><small>" +
-                  curses[p.night % 3] +
-                  "</small>",
-                "night",
-                0,
-                "row night",
-                p.hp < 2,
-              )
-            : "<p>После первой победы откроются ночные смены.</p>"),
       );
     case "log":
       return popup(
@@ -882,6 +785,194 @@ function story() {
         : "Решить судьбу Дома",
   ][p.stage];
 }
+let inspecting = false,
+  target = 0;
+function lift() {
+  const stops = [2, 1, 0, ...(p.inv[9] ? [3] : [])];
+  const keys = stops
+    .map((i) =>
+      btn(
+        '<span class="dial">' +
+          (i === 3 ? "00" : "0" + (i + 1)) +
+          "</span><span>" +
+          floors[i] +
+          "</span>",
+        i > p.stage ? "locked" : "go",
+        i,
+        "stop " + (i > p.stage ? "unlit" : i === p.stage ? "active" : ""),
+      ),
+    )
+    .join("");
+  return (
+    '<div class="liftTitle"><small>Дом нулевого часа</small><h2>Клетка лифта</h2></div>' +
+    actor(p.face, "", "status") +
+    '<div class="console">' +
+    keys +
+    "</div>" +
+    '<div class="liftRoutes">' +
+    btn(pic("callbell") + "Особые боссы", "@hunts", 0, "call") +
+    btn(
+      pic(4) + (p.stage ? "Ночная смена " + (p.night + 1) : "Ночная смена"),
+      p.stage ? "night" : "locked",
+      4,
+      "call " + (p.stage ? "" : "unlit"),
+      p.stage && p.hp < 2,
+    ) +
+    "</div>" +
+    '<div class="liftFoot">' +
+    btn("‹ В холл", "@") +
+    (p.hp < 2
+      ? btn("Отдохнуть", "rest")
+      : "<small>Нажмите кнопку этажа</small>") +
+    "</div>"
+  );
+}
+function arena(prize) {
+  const id = prize ? result.id : target;
+  const [name, place, , , hint] = guardians[id],
+    { hp, power } = guardianStats(p, id);
+  const open = guardianOpen(p, id);
+  main.style.setProperty("--room", "url(arena" + id + ".webp)");
+  return (
+    '<div class="titleScene"><small>' +
+    place +
+    "</small><h2>" +
+    (prize ? (result.won ? "Победа" : "Поражение") : name) +
+    "</h2></div>" +
+    (prize && result.won
+      ? '<div class="relic">' + art(31 + id) + "</div>"
+      : actor(6 + id, "enemy", "browse")) +
+    (prize
+      ? ""
+      : btn("‹", "browse", (id + 2) % 3, "prev") +
+        btn("›", "browse", (id + 1) % 3, "next")) +
+    '<div class="caption">' +
+    (prize
+      ? "<b>" +
+        name +
+        "</b><p>" +
+        result.msg +
+        "</p>" +
+        (result.won
+          ? btn("Палата · " + wards[id + 1], "@themes", id + 1, "primary")
+          : btn("Отдых", "rest")) +
+        btn("Другие боссы", "@hunts")
+      : "<b>Ранг " +
+        (p.kills[id] + 1) +
+        "　·　" +
+        hp +
+        " ОЗ　·　Удар " +
+        power +
+        "</b><p>" +
+        hint +
+        "</p><small>" +
+        (open
+          ? p.kills[id]
+            ? "Трофей добыт · реванш"
+            : "Награда · " + wards[id + 1]
+          : "Нужны победы над «" +
+            guardians[id - 1][0] +
+            "» и на этаже «" +
+            floors[id - 1] +
+            "»") +
+        "</small><div>" +
+        btn("‹ К лифту", "@map") +
+        (p.hp < 2
+          ? btn("Отдых", "rest")
+          : btn(open ? "В бой" : "Закрыто", "guardian", id, "primary", !open)) +
+        "</div>") +
+    "</div>"
+  );
+}
+function landing(e) {
+  const names = ["Автомат тишины", "Касса крови", "Часовой"];
+  const cost = [
+    "Тишина · 8 жет. за 30 здоровья",
+    "Сдать 12 здоровья · +12 жет. за победу",
+    "Подкупить · 10 жет. за −4 к атаке врага",
+  ];
+  const lines = [
+    "Из автомата доносится шёпот. Кто-то по слогам произносит ваше имя.",
+    "Касса принимает кровь. Свою приносить необязательно.",
+    "Механический ворон готов забыть о вас за скромную плату.",
+  ];
+  const prop = btn(
+    pic("prop" + e.r) + "<span>" + names[e.r] + "</span>",
+    "inspect",
+    0,
+    "prop" + (e.used ? " used" : ""),
+  );
+  if (grid)
+    return (
+      '<div class="breaker"><h2>Аварийный щиток</h2><p>Зажгите все лампы. Нажатие переключает лампу и соседей по вертикали и горизонтали.</p><div class="switches">' +
+      Array.from({ length: 9 }, (_, i) =>
+        btn(
+          '<span aria-label="Лампа ' + (i + 1) + '"></span>',
+          "flip",
+          i,
+          e.mask & (1 << i) ? "lit" : "",
+          !e.left,
+        ),
+      ).join("") +
+      "</div><p>Ходов · " +
+      e.left +
+      "　|　2 заряда и +15 жет. за победу</p>" +
+      btn("Заново", "resetGrid") +
+      btn("Отойти", "grid") +
+      "</div>"
+    );
+  if (inspecting)
+    return (
+      prop +
+      '<div class="caption"><p>' +
+      lines[e.r] +
+      "</p>" +
+      (e.used
+        ? "<small>Уже использовано</small>"
+        : e.r === 0 && p.hp === s.max
+          ? "<small>Здоровье уже полное</small>"
+          : "") +
+      btn("Отойти", "inspect") +
+      (e.used
+        ? ""
+        : btn(
+            cost[e.r],
+            "useProp",
+            0,
+            "primary",
+            [p.g < 8 || p.hp >= s.max, p.hp <= 12, p.g < 10][e.r],
+          )) +
+      "</div>"
+    );
+  return (
+    prop +
+    (e.initial != null
+      ? btn(
+          pic("fusebox") +
+            "<span>" +
+            (e.solved ? "Сеть включена" : "Щиток") +
+            "</span>",
+          "grid",
+          0,
+          "powerBox",
+          e.solved,
+        )
+      : "") +
+    '<div class="encounter">' +
+    (e.night ? "<small>Ночная смена · " + curses[e.curse] + "</small>" : "") +
+    btn(
+      pic("p" + (e.f === 3 ? p.face : e.f + 3)) +
+        "<span>В бой · " +
+        enemies[e.f] +
+        " ›</span>",
+      "fight",
+      0,
+      "challenge",
+    ) +
+    btn("‹ Лифт", "leave") +
+    "</div>"
+  );
+}
 function render() {
   let b = p.b,
     e = p.event,
@@ -890,6 +981,20 @@ function render() {
     battle = !!(b || e);
   main.className =
     b?.guardian != null ? (b.enraged ? "duelBoss enraged" : "duelBoss") : view;
+  if (!battle && ["map", "hunts", "prize", "memory"].includes(view)) {
+    main.classList.add("location");
+    if (view === "map") main.innerHTML = lift();
+    if (view === "hunts" || view === "prize")
+      main.innerHTML = arena(view === "prize");
+    if (view === "memory") main.innerHTML = panel();
+    return;
+  }
+  if (e)
+    main.classList.add(
+      "landing",
+      "location",
+      grid ? "wiring" : inspecting ? "examining" : "walking",
+    );
   const theme = view === "themes" ? preview : p.ward;
   if (room && !theme) main.classList.add("infirmary");
   const backdrop =
@@ -1047,68 +1152,7 @@ function render() {
       ) +
       btn("Уйти", "leave") +
       "</div>";
-  else if (e && grid)
-    main.innerHTML += popup(
-      "Аварийный щиток",
-      "<p>Зажгите все девять ламп. Кнопка переключает себя и соседей по вертикали и горизонтали.</p>" +
-        '<div class="switches">' +
-        Array.from({ length: 9 }, (_, i) =>
-          btn(
-            e.mask & (1 << i) ? "◆" : "◇",
-            "flip",
-            i,
-            e.mask & (1 << i) ? "lit" : "",
-            !e.left,
-          ),
-        ).join("") +
-        "</div>" +
-        "<p>Ходов осталось · " +
-        e.left +
-        "</p>" +
-        btn("Заново", "resetGrid") +
-        btn("Назад", "grid"),
-      false,
-      false,
-    );
-  else if (e)
-    main.innerHTML += popup(
-      e.night ? "Ночная смена № " + (p.night + 1) : floors[f],
-      (e.night
-        ? "<b>" +
-          curses[e.curse] +
-          "</b><p>Усиленный противник · повышенная награда</p>"
-        : "") +
-        (e.initial != null
-          ? e.solved
-            ? "<p>Щиток восстановлен · 2 заряда и +15 жетонов за победу</p>"
-            : btn(
-                "Починить щиток · 2 заряда и +15 жет. за победу",
-                "grid",
-                0,
-                "puzzleLink",
-              )
-          : "") +
-        "<p>" +
-        [
-          "Автомат продаёт восемь минут тишины. Внутри кто-то шепчет вашу фамилию.",
-          "В кассе принимают кровь. Свою приносить необязательно.",
-          "У поста охраны дремлет заводной ворон. Он готов забыть о вас за скромную плату.",
-        ][e.r] +
-        "</p>" +
-        btn(
-          [
-            "Тишина · −8 жет. +30 здоровья",
-            "Сдать кровь · −12 здоровья, +12 жет. за победу",
-            "Подкупить · −10 жет. −4 атаки врага",
-          ][e.r],
-          "fight",
-          1,
-        ) +
-        btn("Пройти к бою", "fight", 0, "primary") +
-        btn("Назад", "leave"),
-      false,
-      false,
-    );
+  else if (e) main.innerHTML += landing(e);
   else {
     if (room)
       main.innerHTML +=
@@ -1184,6 +1228,26 @@ main.onclick = async (ev) => {
     return;
   }
   sound(a);
+  if (a === "inspect") {
+    inspecting = !inspecting;
+    render();
+    return;
+  }
+  if (a === "locked") {
+    return note(
+      i === 4
+        ? "Пройдите котельную для ночной смены"
+        : "Сначала пройдите этаж «" + floors[i - 1] + "»",
+    );
+  }
+  if (a === "browse") {
+    target = i;
+    render();
+    return;
+  }
+  if (a === "@hunts")
+    target = Math.min(2, p.kills.filter(Boolean).length, p.stage);
+  if (a === "go" && p.hp < 2) return note("Сначала отдохните в палате");
   if (a === "category") {
     wardrobe = !!i;
     sel = wardrobe ? 19 : 1;
@@ -1273,6 +1337,16 @@ main.onclick = async (ev) => {
   action(a, i);
 };
 document.onkeydown = (e) => {
+  if (e.key === "Escape" && (grid || inspecting)) {
+    grid = inspecting = false;
+    render();
+    return;
+  }
+  if (e.key === "Escape" && view === "hunts") {
+    view = "map";
+    render();
+    return;
+  }
   if (e.key == "Escape" && view) {
     view = "";
     action("get");
