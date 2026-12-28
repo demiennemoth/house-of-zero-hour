@@ -827,3 +827,40 @@ main:has(.side) .actor {
     right: -15%;
   }
 }
+
+#credits {
+  position: absolute;
+  bottom: max(0px, min(2dvh, 18px));
+  left: 0;
+  width: 13vw;
+  text-align: center;
+  color: #e4c28b;
+  font-size: min(1.05vw, 1.65dvh, 17px);
+  letter-spacing: .075em;
+  font-variant: small-caps;
+}
+#credits summary {cursor:pointer;list-style:none;filter:drop-shadow(0 1px 3px #000)}
+#credits summary::-webkit-details-marker {display:none}
+#credits summary:hover {color:#ffeac3}
+#credits img {display:block;width:3.6em;margin:auto}
+#credits article {
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:min(92vw,560px);max-height:70dvh;overflow:auto;padding:1.5em;
+  background:linear-gradient(#17130ef5,#0a0907fa),url(r0.webp) center/cover;
+  border:5px ridge #98754c;box-shadow:0 0 0 120vmax #000a;
+  color:#e7d8bd;font:17px/1.45 S,serif;letter-spacing:normal;text-align:left;
+}
+#credits h1 {margin:0;color:#ffda8b;font-size:1.55em;text-align:center}
+#credits[open] {z-index:10}
+#credits[open] summary {position:fixed;top:85dvh;left:50%;transform:translateX(-50%);z-index:1;font-size:16px;background:#17130e;padding:.6em 1em;border:1px solid #98754c;white-space:nowrap}
+#credits[open] summary:after {content:"  ×"}
+#credits[open] img {display:none}
+body:has(main :is(.veil,.fight)) #credits:not([open]) {visibility:hidden}
+@media (max-aspect-ratio:1/1), (max-width:760px) {
+  #credits:not([open]) {top:max(9.8dvh,59px);bottom:auto;left:auto;right:3vw;width:max-content;font-size:13px}
+  #credits img {display:inline;width:2em;margin-right:.4em}
+}
+@media (max-height:650px) and (orientation:landscape) {
+  #credits:not([open]) {top:calc(max(560px,100dvh) - 60px);bottom:auto;left:0;transform:none;width:12vw;font-size:1.12vw}
+  #credits img {display:block;margin:auto}
+}

@@ -12,7 +12,7 @@ createServer(async (req, res) => {
   try {
     if (req.url != "/api") {
       let file = req.url == "/" ? "index.html" : req.url.slice(1);
-      check(/^[\w-]+\.(js|css|html|mp3|ttf|webp)$/.test(file));
+      check(/^[\w-]+\.(js|css|html|mp3|ttf|svg|webp)$/.test(file));
       res.setHeader(
         "Content-Type",
         {
@@ -21,6 +21,7 @@ createServer(async (req, res) => {
           html: "text/html",
           mp3: "audio/mpeg",
           ttf: "font/ttf",
+          svg: "image/svg+xml",
           webp: "image/webp",
         }[file.split(".")[1]],
       );

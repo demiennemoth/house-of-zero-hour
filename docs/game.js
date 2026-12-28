@@ -605,3 +605,15 @@ document.onkeydown = (e) => {
   }
 };
 action("get");
+
+const credits = document.querySelector("#credits");
+document.addEventListener("click", event => {
+  if (credits.open && !credits.contains(event.target)) {
+    event.preventDefault();
+    event.stopPropagation();
+    credits.open = false;
+  }
+}, true);
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") credits.open = false;
+}, true);

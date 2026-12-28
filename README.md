@@ -1,4 +1,6 @@
-# Дом Нулевого часа · house-of-zero-hour
+# Дом Нулевого часа · Moth Demienne
+
+[Играть в браузере](https://demiennemoth.github.io/house-of-zero-hour/)
 
 Готическая браузерная RPG. В Доме хранят украденные минуты жизни. Пройдите четыре этажа и решите судьбу жильцов.
 
@@ -6,7 +8,7 @@
 
 ## Одиночная игра
 
-Для GitHub Pages выберите Deploy from a branch → main → /docs. Сохранение остаётся в текущем браузере. Для проверки локально выполните `python3 -m http.server 3030 --directory docs` и откройте http://localhost:3030/.
+Для GitHub Pages выберите Deploy from a branch → main → / (root). Сохранение остаётся в текущем браузере. Для проверки локально выполните `python3 -m http.server 3030 --directory docs` и откройте http://localhost:3030/.
 
 ## Серверная игра
 
