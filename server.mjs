@@ -11,7 +11,8 @@ db.exec(
 createServer(async (req, res) => {
   try {
     if (req.url != "/api") {
-      let file = req.url == "/" ? "index.html" : req.url.slice(1);
+      const path = req.url.split("?")[0];
+      let file = path == "/" ? "index.html" : path.slice(1);
       check(/^[\w-]+\.(js|css|html|mp3|ttf|svg|webp)$/.test(file));
       res.setHeader(
         "Content-Type",

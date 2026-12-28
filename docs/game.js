@@ -1,4 +1,4 @@
-import { fresh, play } from "./rules.js";
+import { fresh, play } from "./rules.js?v=4b7dd747de5a";
 const solo = !document.body.hasAttribute("data-online");
 const baseKey = "house-of-zero-hour.v1";
 let slot = Number(localStorage.getItem(baseKey + ".active")) || 0;
@@ -30,7 +30,7 @@ import {
   roles,
   curses,
   heavyTurn,
-} from "./data.js";
+} from "./data.js?v=1af38244492d";
 const $ = (s) => document.querySelector(s),
   main = $("main"),
   music = $("audio");

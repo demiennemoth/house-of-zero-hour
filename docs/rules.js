@@ -1,4 +1,4 @@
-import { stats, items, enemies, quests, heavyTurn, roles } from "./data.js";
+import { stats, items, enemies, quests, heavyTurn, roles } from "./data.js?v=1af38244492d";
 const fresh = () => ({
   name: "Безымянный",
   face: 0,
