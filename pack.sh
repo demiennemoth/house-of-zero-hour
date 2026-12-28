@@ -1,0 +1,8 @@
+convert generated*/exec-8fe* -quality 89 docs/h.webp
+for i in {0..15};do convert generated*/exec-d9c* -crop 313x313+$((i%4*314))+$((i/4*314)) +repage -fuzz 6% -transparent black -resize 180 docs/$i.webp;done
+for i in {0..5};do y=0;h=445;if ((i>=3));then y=445;h=579;fi
+convert generated*/exec-6a3* -crop 512x$h+$((i%3*512))+$y +repage -bordercolor black -border 1 -alpha set -channel RGBA -fuzz 7% -fill none -draw 'color 0,0 floodfill' -trim +repage docs/p$i.webp;done
+identify docs/p*
+convert docs/p4.webp -gravity West -crop 72%x100%+0+0 +repage docs/p4.webp
+convert generated*/exec-930* -crop 2x2@ +repage -quality 87 docs/r%d.webp
+convert generated*/exec-ea* -crop 3x3@ +repage -bordercolor black -border 1 -alpha set -channel RGBA -fuzz 5% -fill none -draw 'color 0,0 floodfill' -resize 320 -scene 16 docs/%d.webp
