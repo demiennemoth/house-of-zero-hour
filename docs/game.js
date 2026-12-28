@@ -1,4 +1,4 @@
-import { fresh, play } from "./rules.js?v=f49de758d323";
+import { fresh, play } from "./rules.js?v=eb9062d33731";
 const solo = !document.body.hasAttribute("data-online");
 const baseKey = "house-of-zero-hour.v1";
 let slot = Number(localStorage.getItem(baseKey + ".active")) || 0;
@@ -39,7 +39,7 @@ import {
   guardianOpen,
   wards,
   furnishingSlots,
-} from "./data.js?v=0184bccb3628";
+} from "./data.js?v=8ca88073aadd";
 const $ = (s) => document.querySelector(s),
   main = $("main"),
   music = $("audio");
@@ -157,8 +157,41 @@ async function action(a, i = 0, t) {
   }
 }
 const imageIds = [
-    8, 9, 10, 11, 12, 13, 14, 15, 7, 3, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25,
-    26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    7,
+    3,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    "medicine",
   ],
   pic = (i, c = "") => '<img class="' + c + '" src="' + i + '.webp" alt="">',
   art = (i) => pic(imageIds[i]),
@@ -363,16 +396,16 @@ function stock(shop) {
     true,
   );
 }
-const roomFile = (i) => (i ? "ward" + i : "r0");
+const roomFile = (i) => (i ? "ward" + i : "infirmary");
 const layout = {
   5: [48, 43, 19],
   8: [35, 80, 40],
   9: [46, 86, 24],
   10: [91, 77, 51],
   11: [68, 84, 17],
-  13: [13, 78, 40],
+  13: [81, 74, 47],
   14: [60, 79, 24],
-  15: [78, 81, 35],
+  15: [15, 80, 35],
   16: [28, 34, 14],
   17: [50, 34, 14],
   18: [72, 34, 14],
@@ -382,13 +415,14 @@ function furniture() {
     .filter((k) => p.eq[k] != null)
     .map((k) => {
       const [x, y] = p.positions[k] || layout[k],
-        h = layout[k][2];
+        h = p.eq[k] === 34 ? 54 : p.eq[k] === 29 ? 29 : layout[k][2];
       return (
         '<button aria-label="' +
         items[p.eq[k]][0] +
         '" data-a="piece" data-i="' +
         k +
         '" class="piece ' +
+        (p.eq[k] === 34 ? "medicine " : "") +
         (k >= 16 ? "trophy " : "") +
         (view === "arrange" && moving === k ? "picked" : "") +
         '" style="left:' +
@@ -857,6 +891,7 @@ function render() {
   main.className =
     b?.guardian != null ? (b.enraged ? "duelBoss enraged" : "duelBoss") : view;
   const theme = view === "themes" ? preview : p.ward;
+  if (room && !theme) main.classList.add("infirmary");
   const backdrop =
     b?.guardian != null
       ? "arena" + b.guardian

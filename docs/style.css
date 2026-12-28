@@ -1624,3 +1624,62 @@ body:has(.designer) #credits {
     left: 29%;
   }
 }
+
+/* The ward is composed around the bed, not a crop of the centre wall. */
+main.infirmary.room .actor {
+  left: 53%;
+  height: 52%;
+  bottom: 22%;
+}
+.stage .piece.medicine {
+  width: auto;
+  max-width: none;
+  aspect-ratio: 0.31;
+}
+.stage .piece.medicine img {
+  display: block;
+}
+@media (max-aspect-ratio: 1/1) {
+  main.infirmary:is(.room, .decor, .themes, .arrange)::before {
+    background: url(infirmary-mobile.webp) center / 100% 100% no-repeat;
+    top: 8%;
+    bottom: 17%;
+    mask-image: linear-gradient(transparent, black 10%, black 89%, transparent);
+  }
+  main.infirmary.room .actor {
+    left: 51%;
+    height: 34%;
+    bottom: 27%;
+  }
+  main.infirmary.room header {
+    top: max(13%, 86px);
+    font-size: 0.92em;
+    padding: 0.35em 1.4em 0.5em;
+  }
+  main.infirmary.room header small {
+    display: none;
+  }
+  main.infirmary .stage .piece.medicine {
+    height: 48% !important;
+  }
+  main.infirmary .stage {
+    top: 6%;
+    height: 75%;
+  }
+  main.infirmary:after {
+    box-shadow: inset 0 0 8vw #0008;
+  }
+  .infirmary .wardNav {
+    bottom: 15%;
+    padding: 0;
+  }
+  .infirmary .wardNav button {
+    padding: 0.32em;
+  }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 720px) {
+  main.infirmary.room .actor {
+    height: 33%;
+    bottom: 30%;
+  }
+}

@@ -21,3 +21,6 @@ convert generated_images/exec-ce92* -crop 3x3@ +repage -bordercolor black -borde
 convert generated_images/exec-c8f2* -crop 3x1@ +repage -bordercolor black -border 1 -alpha set -channel RGBA -fuzz 6% -fill none -draw 'color 0,0 floodfill' -trim +repage -resize 660 -quality 90 -scene 6 docs/p%d.webp
 convert generated_images/exec-c8f2* -crop 648x724+0+0 +repage -bordercolor black -border 1 -alpha set -channel RGBA -fuzz 6% -fill none -draw 'color 0,0 floodfill' -trim +repage -quality 90 docs/p6.webp
 convert generated_images/exec-c8f2* -crop 792x724+656+0 +repage -bordercolor black -border 1 -alpha set -channel RGBA -fuzz 6% -fill none -draw 'color 0,0 floodfill' -trim +repage -resize 660 -quality 90 docs/p7.webp
+convert generated_images/exec-e6ab* -quality 89 docs/infirmary.webp
+convert generated_images/exec-9e2c* -quality 89 docs/infirmary-mobile.webp
+convert generated_images/exec-c654* -bordercolor black -border 1 -alpha set -channel RGBA -fuzz 6% -fill none -draw 'color 0,0 floodfill' -trim +repage -resize x810 -quality 92 docs/medicine.webp

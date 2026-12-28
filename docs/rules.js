@@ -11,7 +11,7 @@ import {
   guardianOpen,
   wards,
   furnishingSlots,
-} from "./data.js?v=0184bccb3628";
+} from "./data.js?v=8ca88073aadd";
 const fresh = () => ({
   name: "Безымянный",
   face: 0,
@@ -72,6 +72,11 @@ function play(p, a, i, t, all, db) {
     p.inv[25] = 1;
     p.eq[13] = 25;
     p.welcome = true;
+  }
+  // Keep the original bookcase available when upgrading an existing ward.
+  if (!p.inv[34]) {
+    p.inv[34] = 1;
+    if (p.eq[13] === 25) p.eq[13] = 34;
   }
   const coat = p.eq[12];
 

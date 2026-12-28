@@ -10,7 +10,9 @@ const p = {
 };
 const act = (a, i = 0, t) => play(p, a, i, t, []);
 act("get");
-assert.equal(p.inv.length, 34);
+assert.equal(p.inv.length, 35);
+assert.equal(p.eq[13], 34);
+assert.equal(p.inv[25], 1);
 assert.deepEqual(p.skill, [1, 0, 0, 0]);
 assert.equal(stats(p).pts, 0);
 act("edit", 143, "Алекс");
