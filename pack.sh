@@ -6,3 +6,8 @@ identify docs/p*
 convert docs/p4.webp -gravity West -crop 72%x100%+0+0 +repage docs/p4.webp
 convert generated*/exec-930* -crop 2x2@ +repage -quality 87 docs/r%d.webp
 convert generated*/exec-ea* -crop 3x3@ +repage -bordercolor black -border 1 -alpha set -channel RGBA -fuzz 5% -fill none -draw 'color 0,0 floodfill' -resize 320 -scene 16 docs/%d.webp
+for i in {0..5}; do
+  y=0; height=478
+  if ((i>=3)); then y=478; height=546; fi
+  convert generated_images/exec-eb528* -crop 512x$height+$((i%3*512))+$y +repage -bordercolor black -border 1 -alpha set -channel RGBA -fuzz 6% -fill none -draw 'color 0,0 floodfill' -trim +repage docs/$((25+i)).webp
+done

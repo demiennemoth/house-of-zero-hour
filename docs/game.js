@@ -1,16 +1,36 @@
 import { fresh, play } from "./rules.js";
 const solo = !document.body.hasAttribute("data-online");
+const baseKey = "house-of-zero-hour.v1";
+let slot = Number(localStorage.getItem(baseKey + ".active")) || 0;
+const saveKey = (i) => baseKey + (i ? "." + i : "");
+let wardrobe = true,
+  grid = false,
+  first = true;
 function localAction(a, i, t) {
-  const key = "house-of-zero-hour.v1";
-  const player = JSON.parse(localStorage.getItem(key)) || {...fresh(), id:1};
-  if (["duel","clan","team"].includes(a)) return {ok:false};
+  const key = saveKey(slot);
+  const player = JSON.parse(localStorage.getItem(key)) || {
+    ...fresh(),
+    id: slot + 1,
+  };
+  if (["duel", "clan", "team"].includes(a)) return { ok: false };
   let msg;
-  try { msg = play(player, a, i, t, []); }
-  catch { return {ok:false}; }
+  try {
+    msg = play(player, a, i, t, []);
+  } catch {
+    return { ok: false };
+  }
   localStorage.setItem(key, JSON.stringify(player));
-  return {ok:true, json:()=>({p:player,msg,people:[]})};
+  return { ok: true, json: () => ({ p: player, msg, people: [] }) };
 }
-import { stats, items, floors } from "./data.js";
+import {
+  stats,
+  items,
+  floors,
+  quests,
+  roles,
+  curses,
+  heavyTurn,
+} from "./data.js";
 const $ = (s) => document.querySelector(s),
   main = $("main"),
   music = $("audio");
@@ -51,23 +71,53 @@ async function action(a, i = 0, t) {
   if (busy) return;
   busy = true;
   try {
-    let r = solo ? localAction(a,i,t) : await fetch("/api", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ a, i, t }),
-    });
+    let r = solo
+      ? localAction(a, i, t)
+      : await fetch("/api", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ a, i, t }),
+        });
     if (!r.ok)
       return note("Проверьте запас жетонов, здоровье и введённое имя.");
     let data = await r.json();
     p = data.p;
     s = stats(p);
+    if (first) {
+      first = false;
+      if (
+        !p.created &&
+        !p.xp &&
+        !p.b &&
+        !p.event &&
+        p.name === "Безымянный" &&
+        p.g === 48
+      )
+        view = "edit";
+    }
+    if (["go", "night", "fight", "leave"].includes(a)) grid = false;
+    if (a === "night") view = "";
+    if (a === "buy" && i >= 19) {
+      view = "bag";
+      wardrobe = true;
+    }
+    if (p.event?.solved) grid = false;
+
     boss = data.boss;
     if (["get", "clan", "duel"].includes(a)) people = data.people;
     if (["go", "fight", "leave", "team", "duel", "hit", "edit"].includes(a))
       view = "";
+    if (a === "claim") note("Награда получена");
     if (a == "rest") view = "room";
-    if (a == "buy") note("Покупка в личных вещах");
-    if (a == "edit") note("Личное дело обновлено");
+    if (a == "buy")
+      note(i >= 19 ? "Костюм куплен и надет" : "Покупка в личных вещах");
+    if (a == "edit")
+      note(
+        p.name +
+          " · " +
+          roles[p.role][0] +
+          " · Откройте лавку или выберите этаж",
+      );
     if (data.msg) note(data.msg);
     render();
     if (a == "hit" && p.b) {
@@ -82,7 +132,8 @@ async function action(a, i = 0, t) {
   }
 }
 const imageIds = [
-    8, 9, 10, 11, 12, 13, 14, 15, 7, 3, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+    8, 9, 10, 11, 12, 13, 14, 15, 7, 3, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25,
+    26, 27, 28, 29, 30,
   ],
   pic = (i, c = "") => '<img class="' + c + '" src="' + i + '.webp" alt="">',
   art = (i) => pic(imageIds[i]),
@@ -144,8 +195,10 @@ const imageIds = [
     [solo ? "Фракции" : "Арена", "social", 5],
   ];
 function actor(face, c = "", a = "@edit") {
-  let e = p.eq,
+  let e = { ...p.eq },
     hero = !c;
+  if (hero && view === "shop" && wardrobe && sel >= 19) e[12] = sel;
+  const suit = hero && e[12];
   return (
     '<button aria-label="' +
     (hero ? "Герой" : "Собеседник") +
@@ -159,7 +212,10 @@ function actor(face, c = "", a = "@edit") {
     face +
     '.webp" style="filter:hue-rotate(' +
     (hero ? p.tint * 57 : 0) +
-    'deg)">' +
+    "deg)" +
+    (suit ? ";clip-path:inset(0 0 82% 0)" : "") +
+    '">' +
+    (suit ? pic(imageIds[suit], "suit") : "") +
     (hero
       ? '<span class="blink"></span>' +
         (e[7] ? pic(imageIds[e[7]], "mask face" + face) : "") +
@@ -175,25 +231,34 @@ function stock(shop) {
   let ids = items
     .map((_, i) => i)
     .filter((i) => (shop ? items[i][4] : p.inv[i]));
+  if (shop) ids = ids.filter((i) => (wardrobe ? i >= 19 : i < 19));
   if (!ids.includes(sel)) sel = ids[0];
   let [name, lore, r, v, price, k] = items[sel],
     n = p.up[sel] || 0,
     worn = p.eq[k] == sel;
   return popup(
     shop ? "Лавка Гроббса" : "Личные вещи",
-    ids
-      .map((i) =>
-        btn(
-          art(i) +
-            "<b>" +
-            (i == 1 ? p.inv[i] : p.eq[items[i][5]] == i ? "◆" : "") +
-            "</b>",
-          "select",
-          i,
-          "slot " + (i == sel ? "selected" : ""),
-        ),
-      )
-      .join("") +
+    (shop
+      ? '<div class="tabs">' +
+        btn("Гардероб", "category", 1, wardrobe ? "selected" : "") +
+        btn("Снаряжение и палата", "category", 0, !wardrobe ? "selected" : "") +
+        "</div>"
+      : "") +
+      ids
+        .map((i) =>
+          btn(
+            art(i) +
+              "<b>" +
+              (i == 1 ? p.inv[i] : p.eq[items[i][5]] == i ? "◆" : "") +
+              "</b>",
+            "select",
+            i,
+            "slot " +
+              (shop && wardrobe ? "garment " : "") +
+              (i == sel ? "selected" : ""),
+          ),
+        )
+        .join("") +
       "<p><b>" +
       name +
       (n ? " +" + n : "") +
@@ -215,6 +280,7 @@ function stock(shop) {
         "Здоровье",
         "Опыт за победу",
         "Урон",
+        "Защита",
       ][k] +
       " +" +
       (v + n) +
@@ -232,7 +298,7 @@ function stock(shop) {
           : sel == 9
             ? btn("К нулевому этажу", "@map")
             : btn(
-                k == 5 || k >= 8
+                k == 5 || (k >= 8 && k < 12)
                   ? worn
                     ? "Убрать"
                     : "Установить"
@@ -243,7 +309,7 @@ function stock(shop) {
                 sel,
                 "primary",
               ) +
-              ([0, 2, 3].includes(k) && n < 5
+              ([0, 2, 3, 12].includes(k) && n < 5
                 ? btn(
                     "Улучшить · " + coin + (20 + n * 15),
                     "up",
@@ -260,7 +326,10 @@ function stock(shop) {
       " · Защита " +
       s.def +
       "</p>" +
-      btn(shop ? "Мои вещи" : "В лавку", shop ? "@bag" : "@shop"),
+      btn(shop ? "Мои вещи" : "В лавку", shop ? "@bag" : "@shop") +
+      (shop && wardrobe
+        ? "<p><small>Примерка · покупка сразу сменит костюм</small></p>"
+        : ""),
     true,
   );
 }
@@ -269,28 +338,150 @@ function panel() {
     case "bag":
     case "shop":
       return stock(view == "shop");
+    case "memory": {
+      const m = p.memory;
+      return popup(
+        "Бюро воспоминаний",
+        "<small>Найдите шесть пар за 12 попыток. Откройте две карточки, затем выберите следующую.</small>" +
+          (m
+            ? '<div class="deck">' +
+              m.deck
+                .map((id, i) => {
+                  const found = m.found.includes(i),
+                    shown = m.open.includes(i);
+                  return btn(
+                    found || shown
+                      ? pic(id)
+                      : '<img src="moth.svg" alt="Рубашка">',
+                    "card",
+                    i,
+                    found ? "matched" : "",
+                    found || !m.tries || (shown && m.open.length === 1),
+                  );
+                })
+                .join("") +
+              "</div><p>" +
+              (m.found.length === 12
+                ? "Все пары собраны"
+                : m.tries
+                  ? "Осталось попыток · " + m.tries
+                  : "Попытки кончились") +
+              "</p>"
+            : "") +
+          "<p>" +
+          (p.paidAt === p.wins
+            ? "Новая награда откроется после победы в бою."
+            : "Награда · 20 жетонов и 20 опыта") +
+          "</p>" +
+          btn(m ? "Перемешать" : "Разложить карты", "shuffle", 0, "primary") +
+          btn("В палату", "@room"),
+      );
+    }
+    case "slots":
+      return popup(
+        "Книга жильцов",
+        "<p>У каждого героя свои вещи, этажи и сохранение.</p>" +
+          [0, 1, 2]
+            .map((n) => {
+              const q = JSON.parse(localStorage.getItem(saveKey(n)));
+              return btn(
+                pic("p" + (q?.face || 0)) +
+                  " № " +
+                  (n + 1) +
+                  "　" +
+                  (q?.created || q?.xp || (q?.name && q.name !== "Безымянный")
+                    ? q.name + " · ур. " + stats(q).l
+                    : "Создать героя"),
+                "switch",
+                n,
+                "row " + (slot === n ? "selected" : ""),
+              );
+            })
+            .join(""),
+      );
     case "edit":
       return popup(
-        "Личное дело № " + p.id,
-        '<input id="name" maxlength=16 value="' +
-          p.name +
-          '"><p>' +
+        !p.created && p.name === "Безымянный"
+          ? "Создание героя"
+          : "Личное дело № " + p.id,
+        '<input id="name" aria-label="Имя героя" placeholder="Имя героя" maxlength=16 value="' +
+          (p.name === "Безымянный" ? "" : p.name) +
+          '">' +
+          btn("Случайно", "random") +
+          '<div class="tabs">' +
           btn("Облик I", "look", 0, p.face ? "" : "selected") +
           btn("Облик II", "look", 1, p.face ? "selected" : "") +
           btn("Тон " + (p.tint + 1) + "/6", "tone") +
-          btn("Телосложение " + ((p.build || 0) + 1) + "/6", "build") +
-          "</p>" +
-          btn("Сохранить героя", "edit", 0, "primary") +
-          "<p>Уровень " +
-          s.l +
-          " · Свободно очков " +
+          btn("Фигура " + ((p.build || 0) + 1) + "/6", "build") +
+          "</div>" +
+          '<small>Кем вы были до поступления?</small><div class="tabs">' +
+          roles
+            .map(([name], i) =>
+              btn(name, "role", i, p.role === i ? "selected" : ""),
+            )
+            .join("") +
+          "</div>" +
+          "<p><b>" +
+          roles[p.role][1] +
+          "</b> · " +
+          roles[p.role][2] +
+          " Раз за бой.</p>" +
+          btn(p.created ? "Сохранить" : "Создать героя", "edit", 0, "primary") +
+          btn("Навыки · " + s.pts, "@skills") +
+          (solo ? btn("Другие герои", "@slots") : ""),
+        true,
+      );
+    case "skills":
+      return popup(
+        "Навыки · уровень " + s.l,
+        bar(p.xp % 60, 60, "#237c82", "Опыт ") +
+          "<p>Свободно очков · " +
           s.pts +
           "</p>" +
-          btn("Урон " + s.atk + "  +", "skill", 0, "", !s.pts) +
-          btn("Защита " + s.def + "  +", "skill", 1, "", !s.pts) +
-          "<p><small>За уровень даётся одно очко. Урон растёт на 2, защита на 1.</small></p>" +
-          btn(solo ? "Фракции" : "Фракции и кланы", "@social"),
+          [
+            "Сила · +2 к урону",
+            "Стойкость · +1 к защите",
+            "Живучесть · +12 здоровья",
+            "Мастерство · +6 к приёму",
+          ]
+            .map((label, i) =>
+              btn(
+                pic([8, 12, 9, 11][i]) + label + "　◆ " + p.skill[i],
+                "skill",
+                i,
+                "row",
+                !s.pts,
+              ),
+            )
+            .join("") +
+          "<p>Каждый уровень даёт одно очко.</p>" +
+          btn("Досье", "@edit") +
+          btn("Задания", "@jobs"),
         true,
+      );
+    case "jobs":
+      return popup(
+        "Поручения Гроббса",
+        "<small>За каждое поручение дают ещё 25 опыта.</small>" +
+          quests
+            .map(([label, ready, g], i) => {
+              let done = p.claimed.includes(i);
+              return btn(
+                label +
+                  "　" +
+                  (done
+                    ? "◆ Получено"
+                    : (ready(p) ? "Забрать " : "") + coin + g),
+                "claim",
+                i,
+                "row " + (ready(p) && !done ? "primary" : ""),
+                done || !ready(p),
+              );
+            })
+            .join("") +
+          btn("Журнал", "@log") +
+          btn("Навыки", "@skills") +
+          btn("Бюро памяти", "@memory"),
       );
     case "map":
       return popup(
@@ -320,12 +511,27 @@ function panel() {
           .join("") +
           (p.hp < 2
             ? btn("Восстановить силы", "rest")
-            : "<small>Победите хранителя, чтобы подняться выше.</small>"),
+            : "<small>Победите хранителя, чтобы подняться выше.</small>") +
+          (p.stage
+            ? btn(
+                pic(5) +
+                  "Ночная смена № " +
+                  (p.night + 1) +
+                  "<br><small>" +
+                  curses[p.night % 3] +
+                  "</small>",
+                "night",
+                0,
+                "row night",
+                p.hp < 2,
+              )
+            : "<p>После первой победы откроются ночные смены.</p>"),
       );
     case "log":
       return popup(
         "Журнал обходов",
-        pic(2, "large") +
+        btn("Поручения · " + p.claimed.length + "/6", "@jobs", 0, "primary") +
+          pic(2, "large") +
           "<p>" +
           story() +
           "</p>" +
@@ -376,34 +582,36 @@ function panel() {
             2,
             p.side == 2 ? "selected" : "",
           ) +
-          (solo ? "</p><small>Одиночная игра · прогресс хранится в браузере</small>" : '</p><input id="clan" placeholder="Название клана" value="' +
-          p.clan +
-          '" maxlength=16>' +
-          btn("Создать / вступить", "clan") +
-          "<p>" +
-          btn("Общий босс · " + boss + " / 1000", "team", 0, "primary") +
-          "</p><small>Ваш вклад " +
-          p.raid +
-          " урона. Здоровье общее для всех жильцов. Каждые 50 урона дают 4 жетона, последний удар приносит премию.</small><h3>Доска поединков</h3>" +
-          [p, ...people]
-            .sort((a, b) => b.rating - a.rating || b.xp - a.xp)
-            .map(
-              (q, i) =>
-                "<div>" +
-                (i + 1) +
-                ". " +
-                q.name +
-                " · " +
-                (q.clan || "Одиночка") +
-                " · " +
-                q.rating +
-                " " +
-                (q.id == p.id ? "(вы)" : btn("Дуэль", "duel", q.id)) +
-                "</div>",
-            )
-            .join("") +
-          "<p><small>Поединки с записями других игроков. Победа даёт 10 очков. Повтор после победы через минуту. Каждый соклановец снижает урон общего босса на 1, максимум на 5.</small></p>" +
-          btn("Обновить", "get")),
+          (solo
+            ? "</p><small>Одиночная игра · прогресс хранится в браузере</small>"
+            : '</p><input id="clan" placeholder="Название клана" value="' +
+              p.clan +
+              '" maxlength=16>' +
+              btn("Создать / вступить", "clan") +
+              "<p>" +
+              btn("Общий босс · " + boss + " / 1000", "team", 0, "primary") +
+              "</p><small>Ваш вклад " +
+              p.raid +
+              " урона. Здоровье общее для всех жильцов. Каждые 50 урона дают 4 жетона, последний удар приносит премию.</small><h3>Доска поединков</h3>" +
+              [p, ...people]
+                .sort((a, b) => b.rating - a.rating || b.xp - a.xp)
+                .map(
+                  (q, i) =>
+                    "<div>" +
+                    (i + 1) +
+                    ". " +
+                    q.name +
+                    " · " +
+                    (q.clan || "Одиночка") +
+                    " · " +
+                    q.rating +
+                    " " +
+                    (q.id == p.id ? "(вы)" : btn("Дуэль", "duel", q.id)) +
+                    "</div>",
+                )
+                .join("") +
+              "<p><small>Поединки с записями других игроков. Победа даёт 10 очков. Повтор после победы через минуту. Каждый соклановец снижает урон общего босса на 1, максимум на 5.</small></p>" +
+              btn("Обновить", "get")),
       );
     default:
       return "";
@@ -433,6 +641,7 @@ function render() {
     "--room",
     "url(" + (battle ? "r" + ((f + 1) % 4) : room ? "r0" : "h") + ".webp)",
   );
+  if (view === "shop" && wardrobe && sel < 19) sel = 19;
   main.innerHTML =
     "<header><small>Дом нулевого часа</small>" +
     (battle ? floors[f] : room ? "Палата № " + p.id : "Приёмный зал") +
@@ -444,6 +653,7 @@ function render() {
         s.l +
         '</b></span><span class="info">' +
         p.name +
+        (s.pts ? " <b>+" + s.pts + "</b>" : "") +
         bar(p.hp, s.max, "#a72318") +
         bar(p.xp % 60, 60, "#267f85", "XP ") +
         "</span>",
@@ -472,27 +682,74 @@ function render() {
       b.name +
       bar(b.hp, b.max, "#962416") +
       "<b>" +
-      (b.turn % 3 == 2 ? "Мощный удар" : "Атака") +
+      (heavyTurn(b) ? "Мощный удар" : "Атака") +
       " · " +
-      b.power * (b.turn % 3 == 2 ? 3 : 1) +
+      b.power * (heavyTurn(b) ? 3 : 1) +
       "</b><br><small>" +
-      (b.team
-        ? "Вклад всех жильцов"
-        : b.f == 1
-          ? "Лечится при мощном ударе"
-          : b.f == 3
-            ? "Ослабляет разряд"
-            : "Парирование даёт заряд") +
+      (b.night
+        ? curses[b.curse]
+        : b.team
+          ? "Вклад всех жильцов"
+          : b.f == 1
+            ? "Лечится при мощном ударе"
+            : b.f == 3
+              ? "Ослабляет разряд"
+              : "Парирование даёт заряд") +
       '</small></div><div class="fight">' +
       btn("Удар", "hit", 0, "primary") +
       btn(b.block ? "Передышка" : "Парировать", "hit", 1, "", b.block) +
       btn("Разряд " + b.focus + "/2", "hit", 2, "", b.focus < 2) +
+      btn(
+        roles[p.role][1],
+        "hit",
+        3,
+        "special",
+        b.used || (p.role === 2 && p.hp <= 10),
+      ) +
       btn("Уйти", "leave") +
       "</div>";
+  else if (e && grid)
+    main.innerHTML += popup(
+      "Аварийный щиток",
+      "<p>Зажгите все девять ламп. Кнопка переключает себя и соседей по вертикали и горизонтали.</p>" +
+        '<div class="switches">' +
+        Array.from({ length: 9 }, (_, i) =>
+          btn(
+            e.mask & (1 << i) ? "◆" : "◇",
+            "flip",
+            i,
+            e.mask & (1 << i) ? "lit" : "",
+            !e.left,
+          ),
+        ).join("") +
+        "</div>" +
+        "<p>Ходов осталось · " +
+        e.left +
+        "</p>" +
+        btn("Заново", "resetGrid") +
+        btn("Назад", "grid"),
+      false,
+      false,
+    );
   else if (e)
     main.innerHTML += popup(
-      floors[f],
-      "<p>" +
+      e.night ? "Ночная смена № " + (p.night + 1) : floors[f],
+      (e.night
+        ? "<b>" +
+          curses[e.curse] +
+          "</b><p>Усиленный противник · повышенная награда</p>"
+        : "") +
+        (e.initial != null
+          ? e.solved
+            ? "<p>Щиток восстановлен · 2 заряда и +15 жетонов за победу</p>"
+            : btn(
+                "Починить щиток · 2 заряда и +15 жет. за победу",
+                "grid",
+                0,
+                "puzzleLink",
+              )
+          : "") +
+        "<p>" +
         [
           "Автомат продаёт восемь минут тишины. Внутри кто-то шепчет вашу фамилию.",
           "В кассе принимают кровь. Свою приносить необязательно.",
@@ -519,6 +776,7 @@ function render() {
         [5, 8, 9, 10, 11]
           .map((k) => (p.eq[k] ? pic(imageIds[p.eq[k]], "furn f" + k) : ""))
           .join("") +
+        tag("Бюро памяти", "@memory", 48, 61, 73, 53) +
         tag("Отдохнуть", "rest", 18, 47, 19, 37) +
         tag("Обустройство", "@decor", 64, 40, 74, 40) +
         tag("В холл", "@", 86, 65, 75, 68);
@@ -531,6 +789,15 @@ function render() {
         tag("Торговец", "@shop", 80, 33, 81, 40) +
         '<aside data-a="@log"><small>◆　Текущее дело</small>' +
         story() +
+        "<br>" +
+        btn(
+          "Задания" +
+            (quests.some((q, i) => q[1](p) && !p.claimed.includes(i))
+              ? " ◆"
+              : ""),
+          "@jobs",
+        ) +
+        (s.pts ? btn("Навыки +" + s.pts, "@skills") : "") +
         "</aside>";
     main.innerHTML +=
       "<nav>" +
@@ -556,7 +823,32 @@ main.onclick = async (ev) => {
     return;
   }
   sound(a);
+  if (a === "category") {
+    wardrobe = !!i;
+    sel = wardrobe ? 19 : 1;
+    render();
+    return;
+  }
+  if (a === "grid") {
+    grid = !grid;
+    render();
+    return;
+  }
+  if (a === "switch") {
+    slot = i;
+    localStorage.setItem(baseKey + ".active", slot);
+    first = true;
+    view = "";
+    sel = 0;
+    grid = false;
+    return action("get");
+  }
+  if (a === "@shop") {
+    wardrobe = true;
+    sel = 19;
+  }
   if (a == "@decor") {
+    wardrobe = false;
     sel =
       [8, 13, 14, 15, 18].find((j) => p.inv[j] && !p.eq[items[j][5]]) ??
       [8, 13, 14, 15, 18].find((j) => !p.inv[j]) ??
@@ -566,16 +858,35 @@ main.onclick = async (ev) => {
     return;
   }
   if (a == "status") return note("Урон " + s.atk + " · Защита " + s.def);
-  if (a == "intent") return note("Парирование блокирует удар и даёт заряд.");
+  if (a == "intent") return note(roles[p.role][1] + " · " + roles[p.role][2]);
+  if (
+    a === "edit" &&
+    $("input").value.trim() &&
+    !/^[а-яёa-z0-9 -]{2,16}$/i.test($("input").value.trim())
+  )
+    return note("Имя · от 2 до 16 букв, цифр, пробелов или дефисов");
   if (a == "edit" || a == "clan")
     return action(
       a,
-      a == "edit" ? p.face + 2 * p.tint + 12 * (p.build || 0) : 0,
-      $("input").value,
+      a == "edit" ? p.face + 2 * p.tint + 12 * (p.build || 0) + 72 * p.role : 0,
+      $("input").value.trim() ||
+        (a === "edit" ? (p.face ? "Ада" : "Марк") : ""),
     );
-  if (a == "look" || a == "tone" || a == "build") {
+  if (["look", "tone", "build", "role", "random"].includes(a)) {
     let n = $("input").value;
-    if (a == "look") p.face = i;
+    if (a === "random") {
+      const rand = (n) => Math.floor(Math.random() * n);
+      p.face = rand(2);
+      p.tint = rand(6);
+      p.build = rand(6);
+      p.role = rand(3);
+      n = (
+        p.face
+          ? ["Ада", "Агата", "Вера", "Нора"]
+          : ["Лев", "Рувим", "Феликс", "Марк"]
+      )[rand(4)];
+    } else if (a === "role") p.role = i;
+    else if (a == "look") p.face = i;
     else if (a == "build") p.build = ((p.build || 0) + 1) % 6;
     else p.tint = (p.tint + 1) % 6;
     render();
@@ -607,13 +918,21 @@ document.onkeydown = (e) => {
 action("get");
 
 const credits = document.querySelector("#credits");
-document.addEventListener("click", event => {
-  if (credits.open && !credits.contains(event.target)) {
-    event.preventDefault();
-    event.stopPropagation();
-    credits.open = false;
-  }
-}, true);
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") credits.open = false;
-}, true);
+document.addEventListener(
+  "click",
+  (event) => {
+    if (credits.open && !credits.contains(event.target)) {
+      event.preventDefault();
+      event.stopPropagation();
+      credits.open = false;
+    }
+  },
+  true,
+);
+document.addEventListener(
+  "keydown",
+  (event) => {
+    if (event.key === "Escape") credits.open = false;
+  },
+  true,
+);

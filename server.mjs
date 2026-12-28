@@ -25,7 +25,13 @@ createServer(async (req, res) => {
           webp: "image/webp",
         }[file.split(".")[1]],
       );
-      if (file === "index.html") return res.end(readFileSync("docs/index.html", "utf8").replace("<body>", "<body data-online>"));
+      if (file === "index.html")
+        return res.end(
+          readFileSync("docs/index.html", "utf8").replace(
+            "<body>",
+            "<body data-online>",
+          ),
+        );
       return res.end(readFileSync("docs/" + file));
     }
     check(
@@ -70,6 +76,12 @@ createServer(async (req, res) => {
       JSON.stringify(p),
       token,
     );
+    if (p.memory) {
+      const m = p.memory;
+      m.deck = m.deck.map((id, i) =>
+        m.open.includes(i) || m.found.includes(i) ? id : null,
+      );
+    }
     res.end(
       JSON.stringify({
         p,

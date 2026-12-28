@@ -8,6 +8,7 @@ with sync_playwright() as pw:
   p.wait_for_timeout(370)
   p.screenshot(path='shots/'+n+'.jpg',quality=90)
  def click(a,i=0):p.locator(f'[data-a="{a}"][data-i="{i}"]').last.click(timeout=2000);p.wait_for_timeout(120)
+ click('edit')
  snap('home')
  for a in ['edit','shop','bag','room','social','log','map']:
   click('@'+a);snap(a)
