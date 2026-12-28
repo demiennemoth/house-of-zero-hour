@@ -47,6 +47,7 @@ function play(p, a, i, t, all, db) {
   while (p.inv.length < items.length) p.inv.push(0);
   while (p.skill.length < 4) p.skill.push(0);
   p.claimed ??= [];
+  delete p.build;
   p.role ??= 0;
   p.moves ??= 0;
   p.night ??= 0;
@@ -232,7 +233,7 @@ function play(p, a, i, t, all, db) {
       p.name = t.trim();
       p.face = i % 2;
       p.tint = (i >> 1) % 6;
-      p.build = Math.floor(i / 12) % 6;
+
       p.role = Math.floor(i / 72);
       p.created = true;
       break;

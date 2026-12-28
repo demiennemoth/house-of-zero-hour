@@ -8,7 +8,7 @@
 body {
   margin: 0;
   background: #060707;
-  color: #ecd9b2;
+  color: #edece8;
   font:
     clamp(15px, 1.22vw, 21px) / 1.35 S,
     Georgia,
@@ -54,14 +54,12 @@ aside {
   color: inherit;
   font: inherit;
   text-shadow: inherit;
-  border: 1px solid #83613e;
+  border: 1px solid #575757;
   box-shadow:
-    inset 0 0 0 2px #110f0d,
-    inset 0 0 0 3px #57432e,
+    inset 0 0 0 2px #020202,
+    inset 0 0 0 3px #272727,
     0 3px 8px #000;
-  background:
-    linear-gradient(#372e23de, #161512ed 40%, #090a09f5),
-    url(r0.webp) center/cover;
+  background: linear-gradient(#202020, #0b0b0b 40%, #040404);
 }
 button,
 input {
@@ -78,7 +76,7 @@ button:hover,
 button:focus-visible {
   filter: brightness(1.38);
   transform: translateY(-2px);
-  border-color: #f5ce80;
+  border-color: #eee;
 }
 button:active {
   transform: translateY(1px);
@@ -90,7 +88,7 @@ button:disabled {
 b,
 h2,
 strong {
-  color: #ffda8b;
+  color: #f1ebe0;
 }
 h2 {
   font-size: 1.55em;
@@ -101,7 +99,7 @@ p {
   margin: 0.65em 0;
 }
 small {
-  color: #c2b59b;
+  color: #bcbcbc;
 }
 img {
   object-fit: contain;
@@ -120,13 +118,13 @@ header {
   font-size: 1.35em;
   text-transform: uppercase;
   letter-spacing: 0.09em;
-  color: #ffe4ad;
+  color: #f2eee7;
   white-space: nowrap;
 }
 header:after {
   content: "◆";
   display: block;
-  color: #ce9b4f;
+  color: #aaa;
   position: absolute;
   bottom: -0.78em;
   left: 48%;
@@ -136,7 +134,7 @@ header:after {
 }
 header small {
   display: block;
-  color: #b79661;
+  color: #bfbcb6;
   font-size: 0.52em;
   letter-spacing: 0.24em;
 }
@@ -160,7 +158,7 @@ header small {
   height: 7vw;
   background: #142326 var(--pic) center top/105% auto no-repeat;
   border-radius: 50%;
-  border: 5px ridge #b58b51;
+  border: 5px ridge #888;
   box-shadow:
     0 0 0 4px #171411,
     0 4px 10px #000;
@@ -171,8 +169,8 @@ header small {
   bottom: -10%;
   left: 32%;
   border-radius: 50%;
-  background: #271811;
-  border: 3px ridge #e2ba78;
+  background: #070707;
+  border: 3px ridge #999;
   min-width: 1.85em;
   text-align: center;
 }
@@ -188,7 +186,7 @@ header small {
     linear-gradient(to right, var(--color) var(--pct), #090909 var(--pct));
   text-align: center;
   box-shadow: 0 0 0 2px black;
-  border: 1px solid #936c43;
+  border: 1px solid #676767;
   margin: 0.35em 0;
   font: bold 0.81em/1.35 Georgia;
   color: #fff4d7;
@@ -228,17 +226,15 @@ nav {
   height: 13%;
   max-height: 140px;
   padding: 0 0.6vw;
-  border: 4px ridge #91714a;
+  border: 4px ridge #656565;
   border-bottom: 0;
-  background:
-    linear-gradient(#0909079c, #0b0908ed),
-    url(r0.webp) center/cover;
+  background: linear-gradient(#101010, #030303);
   width: max-content;
 }
 nav button {
   margin: 0;
   width: 10vw;
-  background: radial-gradient(ellipse, #61472c66, transparent 70%);
+  background: radial-gradient(ellipse, #28282866, transparent 70%);
   border: 0;
   border-left: 1px solid #83623c77;
   box-shadow: none;
@@ -262,7 +258,7 @@ nav:before,
 nav:after {
   content: "◆";
   align-self: center;
-  color: #ad8248;
+  color: #aaa;
 }
 .actor {
   position: absolute;
@@ -379,12 +375,12 @@ nav:after {
   white-space: nowrap;
   letter-spacing: 0.04em;
   padding: 0.35em 1.15em;
-  color: #ffe5af;
+  color: #ece9e2;
 }
 .tag:after,
 .tag:before {
   content: "◆";
-  color: #deae66;
+  color: #c3beb2;
   position: absolute;
   top: 23%;
   left: -0.42em;
@@ -420,7 +416,7 @@ aside small {
   display: block;
   text-transform: uppercase;
   letter-spacing: 0.16em;
-  color: #d4a961;
+  color: #bbb;
   font-size: 0.72em;
   margin-bottom: 0.3em;
 }
@@ -438,10 +434,8 @@ section {
   max-height: 92%;
   overflow: auto;
   text-align: center;
-  border: 6px ridge #98754c;
-  background:
-    linear-gradient(#171511eb, #0c0b09fa),
-    url(r0.webp) center/cover;
+  border: 6px ridge #686868;
+  background: linear-gradient(#101010, #020202);
   box-shadow:
     0 12px 50px #000,
     inset 0 0 30px black;
@@ -457,8 +451,8 @@ section.side {
   padding: 0.2em 0.7em;
 }
 .primary {
-  background: linear-gradient(#893420, #421009);
-  color: #ffeabd;
+  background: linear-gradient(#292929, #030303);
+  color: #fafafa;
 }
 .slot {
   padding: 0.25em;
@@ -475,8 +469,8 @@ section.side {
   right: 7px;
 }
 .selected {
-  border-color: #ffe8a6;
-  background: #634323;
+  border-color: #d6cebd;
+  background: #242424;
 }
 .large {
   height: 7em;
@@ -518,9 +512,9 @@ output {
   bottom: 16%;
   left: 50%;
   transform: translateX(-50%);
-  background: #100e0af7;
+  background: #030303fa;
   padding: 0.7em 1em;
-  border: 1px solid #bd9353;
+  border: 1px solid #777;
   pointer-events: none;
   z-index: 6;
   text-align: center;
@@ -652,47 +646,14 @@ output:empty {
 .veil:has(.side) {
   background: linear-gradient(90deg, transparent 30%, #000b 64%);
 }
-.log section {
-  background:
-    linear-gradient(#e4c386ea, #c7a673eb),
-    url(r0.webp) center/cover;
-  color: #311d0e;
-  text-shadow: none;
-  border: 5px double #533219;
-  transform: rotate(-1deg);
-}
-.log section h2 {
-  color: #762412;
-}
-.log section button {
-  color: #ffe1ad;
-}
 .log section h3 {
-  border-bottom: 1px solid;
-}
-.map section {
-  background:
-    linear-gradient(#04181ae8, #060908f2),
-    url(h.webp) center/cover;
-  border-color: #857760;
-}
-.map .row {
-  border-radius: 3em;
-}
-.shop section {
-  border-color: #b08a54;
-  background:
-    linear-gradient(#2c140eef, #100905e6),
-    url(h.webp) right/cover;
-}
-.social section {
-  border-top: 6px solid #87311f;
+  border-bottom: 1px solid #444;
 }
 .side .slot {
   margin-bottom: 0.55em;
 }
 .side .slot:hover {
-  background: #604127;
+  background: #202020;
 }
 main:has(.side) .actor {
   left: 23%;
@@ -834,7 +795,7 @@ main:has(.side) .actor {
   left: 0;
   width: 13vw;
   text-align: center;
-  color: #e4c28b;
+  color: #d0cdc7;
   font-size: min(1.05vw, 1.65dvh, 17px);
   letter-spacing: 0.075em;
   font-variant: small-caps;
@@ -864,12 +825,10 @@ main:has(.side) .actor {
   max-height: 70dvh;
   overflow: auto;
   padding: 1.5em;
-  background:
-    linear-gradient(#17130ef5, #0a0907fa),
-    url(r0.webp) center/cover;
-  border: 5px ridge #98754c;
+  background: linear-gradient(#090909f5, #0a0907fa);
+  border: 5px ridge #686868;
   box-shadow: 0 0 0 120vmax #000a;
-  color: #e7d8bd;
+  color: #eee;
   font:
     17px/1.45 S,
     serif;
@@ -878,7 +837,7 @@ main:has(.side) .actor {
 }
 #credits h1 {
   margin: 0;
-  color: #ffda8b;
+  color: #f1ebe0;
   font-size: 1.55em;
   text-align: center;
 }
@@ -892,9 +851,9 @@ main:has(.side) .actor {
   transform: translateX(-50%);
   z-index: 1;
   font-size: 16px;
-  background: #17130e;
+  background: #090909;
   padding: 0.6em 1em;
-  border: 1px solid #98754c;
+  border: 1px solid #686868;
   white-space: nowrap;
 }
 #credits[open] summary:after {
@@ -982,8 +941,8 @@ aside button {
 .night,
 .special,
 .puzzleLink {
-  background: linear-gradient(#274345, #0a1718);
-  color: #abeee6;
+  background: linear-gradient(#232526, #020303);
+  color: #ddd;
 }
 .switches {
   display: grid;
@@ -1070,7 +1029,7 @@ aside button {
   padding: 0.35em;
   aspect-ratio: 1;
   min-width: 0;
-  background: radial-gradient(#493626, #140e0b);
+  background: radial-gradient(#252525, #060606);
 }
 .deck img {
   width: 100%;
@@ -1087,4 +1046,296 @@ aside button {
 .shop .slot img,
 .bag .slot img {
   object-fit: contain;
+}
+
+/* Intake portrait and registration ledger */
+:root {
+  color-scheme: dark;
+  scrollbar-color: #555 #080808;
+}
+.primary {
+  border-color: #b9b3a5;
+}
+button.selected {
+  box-shadow:
+    inset 0 0 0 2px #050505,
+    inset 0 0 0 3px #8f8b82,
+    inset 0 0 20px #000;
+}
+main.edit {
+  background: #000;
+  min-height: 0;
+}
+main.edit:before {
+  background: url(intake.webp) left center/100% 100% no-repeat;
+}
+main.edit:after {
+  background: none;
+  box-shadow: none;
+}
+main.edit:has(.side) .actor {
+  left: 29%;
+  bottom: 10%;
+  height: 71%;
+  opacity: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 6px #000a);
+}
+.edit .veil:has(.side) {
+  background: none;
+  display: flex;
+  justify-content: center;
+  left: 48%;
+  right: 5%;
+}
+.edit section.side {
+  margin: 0;
+  width: min(100%, 560px);
+  max-height: 98%;
+  padding: 1em 1.4em;
+  background: #000;
+  box-shadow: none;
+  border: 0;
+  align-self: center;
+  font-size: clamp(15px, min(1.33vw, 2.18vh), 20px);
+}
+.edit .close,
+.edit .links button {
+  box-shadow: none;
+  border: none;
+  background: none;
+  color: #bdbbb7;
+}
+.edit .close {
+  font-size: 1.45em;
+  padding: 0 0.4em;
+  top: 0.1em;
+  right: 0.1em;
+}
+.seal,
+.divider,
+.identity,
+.looks,
+.professions,
+.links {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+}
+.seal:before,
+.seal:after,
+.divider:before,
+.divider:after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, #686660);
+}
+.seal:after,
+.divider:after {
+  transform: rotate(180deg);
+}
+.seal img {
+  height: 2.4em;
+  filter: grayscale(1);
+}
+.gameTitle {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  font-size: 0.68em;
+  margin: 0.4em 0;
+  color: #b4b1a9;
+}
+.edit h2 {
+  font-size: 2em;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  margin: 0.35em 0 0.7em;
+}
+.edit .identity input {
+  background: #090909;
+  cursor: text;
+  min-width: 0;
+  width: auto;
+  flex: 1;
+}
+.edit .identity > *,
+.edit .looks button,
+.edit .professions button {
+  margin: 0;
+  padding: 0.58em 0.65em;
+}
+.edit .looks,
+.edit .professions {
+  margin: 0.75em 0;
+}
+.edit .looks button,
+.edit .professions button {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+}
+.edit .looks button {
+  height: 3.1em;
+  padding: 0.1em;
+}
+.headshot {
+  width: 2em;
+  height: 2.7em;
+  background-position: top center;
+  background-repeat: no-repeat;
+  background-size: auto 12em;
+}
+.divider {
+  font-size: 0.92em;
+  color: #cbc9c4;
+  margin: 1.55em 0 0.85em;
+}
+.edit .professions button {
+  flex-direction: column;
+  background: #070707;
+  padding: 0.65em 0.1em;
+}
+.edit .professions img {
+  width: 95%;
+  height: clamp(48px, 9vh, 100px);
+  mix-blend-mode: screen;
+}
+.edit .professions .selected {
+  background: #191919;
+}
+.edit .ability {
+  min-height: 2.9em;
+  color: #ccc;
+  font-size: 0.94em;
+  margin: 1em auto;
+  max-width: 23em;
+  text-wrap: balance;
+}
+.edit .primary {
+  margin: 0;
+  width: 100%;
+  padding: 0.72em;
+  letter-spacing: 0.1em;
+  font-size: 1.06em;
+}
+.edit .links {
+  justify-content: center;
+  margin-top: 0.35em;
+}
+.edit .links button {
+  font-size: 0.9em;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-decoration-color: #555;
+}
+@media (max-aspect-ratio: 1/1) {
+  main.edit {
+    --photo: clamp(26dvh, calc(100dvh - 455px), 42dvh);
+  }
+  main.edit:before {
+    height: var(--photo);
+    background-size: auto 100%;
+    width: 100%;
+    background-color: #000;
+    mask-image: linear-gradient(#000 89%, transparent);
+  }
+  main.edit:before {
+    background-position: calc(50% + var(--photo) * 0.37) 0;
+  }
+  main.edit:has(.side) .actor {
+    height: calc(var(--photo) * 0.72);
+    left: 50%;
+    bottom: calc(100% - var(--photo) * 0.9);
+  }
+  .edit .veil:has(.side) {
+    inset: var(--photo) 0 0;
+  }
+  .edit section.side {
+    font-size: clamp(14px, 1.9dvh, 17px);
+    padding: 0.3em 1em;
+    max-height: 100%;
+    align-self: flex-start;
+  }
+  .edit .seal,
+  .edit .gameTitle {
+    display: none;
+  }
+  .edit h2 {
+    font-size: 1.55em;
+    margin: 0.2em 0 0.55em;
+  }
+  .edit .looks,
+  .edit .professions {
+    margin: 0.5em 0;
+    gap: 0.35em;
+  }
+  .edit .looks button {
+    height: 2.7em;
+  }
+  .edit .divider {
+    margin: 0.8em 0 0.5em;
+  }
+  .edit .professions button {
+    padding: 0.35em 0.1em;
+  }
+  .edit .professions img {
+    height: clamp(40px, 6.8dvh, 65px);
+  }
+  .edit .ability {
+    margin: 0.6em auto;
+  }
+  .edit .links {
+    margin: 0;
+  }
+}
+.body:has(.base[src="p1.webp"]) .weapon {
+  left: -15%;
+  bottom: 23%;
+}
+.body:has(.base[src="p1.webp"]):has(.suit) .weapon {
+  left: -21%;
+  bottom: 26%;
+}
+main:is(.shop, .bag):before {
+  background: url(intake.webp) left center/100% 100% no-repeat;
+}
+main:is(.shop, .bag):has(.side) .actor {
+  left: 29%;
+  bottom: 11%;
+  height: 64%;
+}
+main:is(.shop, .bag) :is(header, .profile, .tools, nav) {
+  display: none;
+}
+main:is(.shop, .bag) section.side {
+  margin-left: 42%;
+  width: min(53%, 650px);
+}
+@media (max-aspect-ratio: 1/1) {
+  main:is(.shop, .bag):before {
+    height: 45%;
+    background-size: auto 100%;
+    background-position: calc(50% + max(560px, 100dvh) * 0.166) 0;
+    background-color: #000;
+  }
+  main:is(.shop, .bag):has(.side) .actor {
+    left: 50%;
+    bottom: 59%;
+    height: 31%;
+  }
+  main:is(.shop, .bag) section.side {
+    margin: 0;
+    width: 98%;
+    align-self: start;
+    max-height: 100%;
+  }
+  main:is(.shop, .bag) .veil {
+    top: 45%;
+    background: #000;
+  }
 }

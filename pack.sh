@@ -11,3 +11,5 @@ for i in {0..5}; do
   if ((i>=3)); then y=478; height=546; fi
   convert generated_images/exec-eb528* -crop 512x$height+$((i%3*512))+$y +repage -bordercolor black -border 1 -alpha set -channel RGBA -fuzz 6% -fill none -draw 'color 0,0 floodfill' -trim +repage docs/$((25+i)).webp
 done
+convert generated_images/exec-dc04* -quality 88 docs/intake.webp
+convert generated_images/exec-be03* -crop 3x1@ +repage -resize 260 -quality 91 docs/role%d.webp

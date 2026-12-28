@@ -206,9 +206,7 @@ function actor(face, c = "", a = "@edit") {
     c +
     '" data-a="' +
     a +
-    '"><span class="body" style="scale:' +
-    (hero ? [1, 0.86, 1.14, 1.24, 0.95, 1.09][p.build || 0] : 1) +
-    ' 1"><img class="base" src="p' +
+    '"><span class="body"><img class="base" src="p' +
     face +
     '.webp" style="filter:hue-rotate(' +
     (hero ? p.tint * 57 : 0) +
@@ -221,7 +219,7 @@ function actor(face, c = "", a = "@edit") {
         (e[7] ? pic(imageIds[e[7]], "mask face" + face) : "") +
         (e[2] ? pic(e[2] + 8, "hat") : "") +
         (e[3] ? pic(14, "scarf") : "") +
-        (e[0] != null ? pic(e[0] + 8, "weapon") : "") +
+        (view !== "edit" && e[0] != null ? pic(e[0] + 8, "weapon") : "") +
         (e[4] ? pic(imageIds[e[4]], "pet") : "")
       : "") +
     "</span></button>"
@@ -404,31 +402,48 @@ function panel() {
         !p.created && p.name === "Безымянный"
           ? "Создание героя"
           : "Личное дело № " + p.id,
-        '<input id="name" aria-label="Имя героя" placeholder="Имя героя" maxlength=16 value="' +
+        '<div class="identity"><input id="name" aria-label="Имя героя" placeholder="Имя героя" maxlength="16" autocomplete="off" value="' +
           (p.name === "Безымянный" ? "" : p.name) +
           '">' +
           btn("Случайно", "random") +
-          '<div class="tabs">' +
-          btn("Облик I", "look", 0, p.face ? "" : "selected") +
-          btn("Облик II", "look", 1, p.face ? "selected" : "") +
-          btn("Тон " + (p.tint + 1) + "/6", "tone") +
-          btn("Фигура " + ((p.build || 0) + 1) + "/6", "build") +
           "</div>" +
-          '<small>Кем вы были до поступления?</small><div class="tabs">' +
-          roles
-            .map(([name], i) =>
-              btn(name, "role", i, p.role === i ? "selected" : ""),
+          '<div class="looks">' +
+          [0, 1]
+            .map((i) =>
+              btn(
+                '<span class="headshot" style="background-image:url(p' +
+                  i +
+                  '.webp)"></span>Облик ' +
+                  (i ? "II" : "I"),
+                "look",
+                i,
+                p.face === i ? "selected" : "",
+              ),
             )
             .join("") +
+          btn("Тон " + (p.tint + 1) + "/6", "tone") +
           "</div>" +
-          "<p><b>" +
+          '<div class="divider">Кем вы были до поступления?</div><div class="professions">' +
+          roles
+            .map(([name], i) =>
+              btn(
+                pic("role" + i) + name,
+                "role",
+                i,
+                p.role === i ? "selected" : "",
+              ),
+            )
+            .join("") +
+          '</div><p class="ability"><b>' +
           roles[p.role][1] +
           "</b> · " +
           roles[p.role][2] +
           " Раз за бой.</p>" +
           btn(p.created ? "Сохранить" : "Создать героя", "edit", 0, "primary") +
-          btn("Навыки · " + s.pts, "@skills") +
-          (solo ? btn("Другие герои", "@slots") : ""),
+          '<div class="links">' +
+          (p.created || p.xp ? btn("Навыки · " + s.pts, "@skills") : "") +
+          (solo ? btn("Другие герои", "@slots") : "") +
+          "</div>",
         true,
       );
     case "skills":
@@ -637,6 +652,16 @@ function render() {
     room = view == "room",
     battle = !!(b || e);
   main.className = view;
+  if (view === "edit" && !battle) {
+    main.innerHTML = actor(p.face) + panel();
+    $(".actor").disabled = true;
+    const heading = $("section h2");
+    heading.insertAdjacentHTML(
+      "beforebegin",
+      '<div class="seal"><img src="moth.svg" alt="Moth Demienne"></div><small class="gameTitle">Дом Нулевого часа</small>',
+    );
+    return;
+  }
   main.style.setProperty(
     "--room",
     "url(" + (battle ? "r" + ((f + 1) % 4) : room ? "r0" : "h") + ".webp)",
@@ -868,17 +893,17 @@ main.onclick = async (ev) => {
   if (a == "edit" || a == "clan")
     return action(
       a,
-      a == "edit" ? p.face + 2 * p.tint + 12 * (p.build || 0) + 72 * p.role : 0,
+      a == "edit" ? p.face + 2 * p.tint + 72 * p.role : 0,
       $("input").value.trim() ||
         (a === "edit" ? (p.face ? "Ада" : "Марк") : ""),
     );
-  if (["look", "tone", "build", "role", "random"].includes(a)) {
+  if (["look", "tone", "role", "random"].includes(a)) {
     let n = $("input").value;
     if (a === "random") {
       const rand = (n) => Math.floor(Math.random() * n);
       p.face = rand(2);
       p.tint = rand(6);
-      p.build = rand(6);
+
       p.role = rand(3);
       n = (
         p.face
@@ -887,7 +912,6 @@ main.onclick = async (ev) => {
       )[rand(4)];
     } else if (a === "role") p.role = i;
     else if (a == "look") p.face = i;
-    else if (a == "build") p.build = ((p.build || 0) + 1) % 6;
     else p.tint = (p.tint + 1) % 6;
     render();
     $("input").value = n;
