@@ -1339,3 +1339,288 @@ main:is(.shop, .bag) section.side {
     background: #000;
   }
 }
+
+/* Private rooms */
+main:is(.themes, .arrange, .shop.curios):before {
+  background: var(--scene) center/100% 100% no-repeat;
+}
+main.curios .actor {
+  display: none;
+}
+main.curios:has(.side) .veil {
+  background: linear-gradient(90deg, transparent, #0008);
+}
+main.curios:before {
+  filter: brightness(0.85);
+}
+main.curios .veil:before {
+  content: "";
+  position: absolute;
+  inset: 23% 56% 8% 0;
+  background: url(p2.webp) center bottom/contain no-repeat;
+  pointer-events: none;
+}
+.stage {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  pointer-events: none;
+  z-index: -1;
+}
+.piece {
+  position: absolute;
+  translate: -50% 0;
+  max-width: 36%;
+  border: none;
+  padding: 0;
+  margin: 0;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(3px 6px 5px #000b);
+}
+.piece img {
+  height: 100%;
+  width: 100%;
+  object-position: center bottom;
+}
+.arrange .stage {
+  z-index: 0;
+  pointer-events: auto;
+}
+.arrange .piece {
+  pointer-events: auto;
+}
+.picked {
+  filter: drop-shadow(0 0 7px #ffcf74) brightness(1.35);
+  outline: 1px dashed #ebd8a4;
+}
+.designer,
+.wardNav {
+  position: absolute;
+  bottom: 2%;
+  left: 50%;
+  translate: -50%;
+  width: max-content;
+  max-width: 98%;
+  background: #030303ed;
+  border: 1px solid #625e54;
+  text-align: center;
+  padding: 0.5em;
+  z-index: 1;
+}
+.wardNav {
+  bottom: 14%;
+  padding: 0.15em;
+}
+.designer button:has(img) {
+  width: min(17vw, 160px);
+  padding: 3px;
+}
+.designer img {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+}
+.designer select {
+  max-width: 43%;
+  font: inherit;
+  background: #111;
+  color: #eee;
+  padding: 0.5em;
+}
+.room .actor {
+  left: 25%;
+  height: 46%;
+  bottom: 23%;
+}
+.catalog {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.4em;
+  max-height: 47dvh;
+  overflow-y: auto;
+  padding: 0.3em;
+}
+.catalog button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  font-size: 0.88em;
+  gap: 0.55em;
+  padding: 0.6em;
+  margin: 0;
+}
+.catalog img {
+  width: 30%;
+  height: 4em;
+}
+.decor section,
+.hunts section {
+  width: min(790px, 96%);
+  padding: 1.2em;
+}
+.hunt {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 24% 1fr auto;
+  border: 1px solid #696045;
+  text-align: left;
+  padding: 0.45em;
+  gap: 1em;
+  margin: 0.55em 0;
+  background-size: cover;
+  background-position: center;
+  font-size: 0.94em;
+}
+.hunt img {
+  height: min(14dvh, 145px);
+  width: 100%;
+  filter: drop-shadow(2px 3px 4px #000);
+}
+.reward img {
+  height: 20dvh;
+}
+.duelBoss .enemy {
+  height: 53%;
+  left: 73%;
+  bottom: 13%;
+}
+.duelBoss .foe {
+  width: 34%;
+  right: 10%;
+  top: 12%;
+  font-size: 0.92em;
+}
+@media (max-aspect-ratio: 1/1) {
+  main:is(.room, .arrange, .themes, .decor, .duelBoss):before {
+    background-size: cover;
+  }
+  main.curios .veil:before {
+    inset: -77% 0 106%;
+  }
+  main.shop.curios:before {
+    background-size: cover;
+  }
+  .wardNav {
+    bottom: 15%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 94%;
+    font-size: 0.92em;
+  }
+  .wardNav button,
+  .designer button {
+    padding: 0.4em 0.5em;
+  }
+  .room .actor {
+    height: 32%;
+    bottom: 28%;
+  }
+  .room .stage,
+  .arrange .stage {
+    height: 88%;
+    top: 2%;
+  }
+  .piece {
+    max-width: 29%;
+  }
+  .designer {
+    width: 97%;
+    font-size: 14px;
+  }
+  .catalog {
+    gap: 0.15em;
+  }
+  .catalog button {
+    font-size: 0.8em;
+    padding: 0.55em 0.28em;
+    flex-direction: column;
+    text-align: center;
+  }
+  .catalog img {
+    width: 75%;
+    height: 4.4em;
+  }
+  .hunt {
+    font-size: 0.84em;
+    grid-template-columns: 24% 1fr;
+    gap: 0.4em;
+  }
+  .hunt button {
+    grid-column: 1/3;
+    padding: 0.32em;
+  }
+  .hunt img {
+    height: 10dvh;
+  }
+  .hunts section,
+  .decor section {
+    padding: 1.25em 0.55em;
+  }
+  .duelBoss .foe {
+    width: 86%;
+    right: 7%;
+    top: 25%;
+    font-size: 0.88em;
+  }
+  .duelBoss .enemy {
+    height: 34%;
+    bottom: 20%;
+    left: 73%;
+    max-width: 53vw;
+  }
+  .duelBoss .actor:not(.enemy) {
+    height: 32%;
+  }
+  .duelBoss .enemy .base {
+    max-width: 53vw;
+    object-position: bottom;
+  }
+}
+.piece.trophy {
+  background: radial-gradient(
+    ellipse,
+    #0e0b0b 52%,
+    #6a543d 59%,
+    #171411 63%,
+    transparent 65%
+  );
+  aspect-ratio: 1;
+  padding: 0.55em;
+}
+.room .piece.trophy,
+.arrange .piece.trophy {
+  width: auto;
+}
+.room .piece.trophy img,
+.arrange .piece.trophy img {
+  object-position: center;
+}
+body:has(.designer) #credits {
+  display: none;
+}
+.duelBoss.enraged .enemy {
+  filter: drop-shadow(0 0 15px #ae221a);
+}
+@media (max-aspect-ratio: 1/1) {
+  main.themes.themes:before,
+  main.arrange.arrange:before {
+    background-size: cover;
+  }
+  .room .stage,
+  .arrange .stage {
+    height: 78%;
+    top: 10%;
+  }
+  .room .piece.trophy,
+  .arrange .piece.trophy {
+    height: min(19vw, 10vh) !important;
+  }
+  .room .piece,
+  .arrange .piece {
+    max-width: 27vw;
+  }
+  .room .actor {
+    left: 29%;
+  }
+}

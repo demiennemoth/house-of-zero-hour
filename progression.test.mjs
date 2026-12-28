@@ -10,7 +10,7 @@ const p = {
 };
 const act = (a, i = 0, t) => play(p, a, i, t, []);
 act("get");
-assert.equal(p.inv.length, 25);
+assert.equal(p.inv.length, 34);
 assert.deepEqual(p.skill, [1, 0, 0, 0]);
 assert.equal(stats(p).pts, 0);
 act("edit", 143, "Алекс");
@@ -68,3 +68,49 @@ for (let n = 0; n < 3; n++) {
   assert.equal(p.stage, 1);
 }
 console.log("Progression OK");
+
+const hero = fresh();
+const step = (action, i = 0, t) => play(hero, action, i, t, []);
+step("get");
+assert.throws(() => step("ward", 1));
+assert.throws(() => step("guardian", 1));
+assert.throws(() => step("place", 13, [101, 50]));
+step("place", 13, [64, 70]);
+assert.deepEqual(hero.positions[13], [64, 70]);
+step("tidy");
+assert.deepEqual(hero.positions, {});
+step("buy", 26);
+assert.equal(hero.eq[14], 26);
+hero.stage = 3;
+hero.xp = 300;
+hero.eq[0] = 2;
+hero.inv[2] = 1;
+for (let id = 0; id < 3; id++) {
+  step("rest");
+  step("guardian", id);
+  let phase = false;
+  const baseline = hero.b.max;
+  for (let j = 0; hero.b && j < 30; j++) {
+    const b = hero.b;
+    phase ||= !!b.enraged;
+    step(
+      "hit",
+      heavyTurn(b)
+        ? id === 1 && b.focus === 2
+          ? 2
+          : 1
+        : b.focus === 2
+          ? 2
+          : 0,
+    );
+  }
+  assert.ok(phase);
+  assert.equal(hero.kills[id], 1);
+  assert.equal(hero.eq[16 + id], 31 + id);
+  assert.equal(hero.stage, 3);
+  step("ward", id + 1);
+  step("guardian", id);
+  assert.ok(hero.b.max > baseline);
+  step("leave");
+}
+console.log("Ward, guardians and replay OK");

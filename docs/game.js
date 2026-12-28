@@ -1,9 +1,12 @@
-import { fresh, play } from "./rules.js?v=4b7dd747de5a";
+import { fresh, play } from "./rules.js?v=f49de758d323";
 const solo = !document.body.hasAttribute("data-online");
 const baseKey = "house-of-zero-hour.v1";
 let slot = Number(localStorage.getItem(baseKey + ".active")) || 0;
 const saveKey = (i) => baseKey + (i ? "." + i : "");
-let wardrobe = true,
+let preview = 0,
+  moving = 13,
+  result,
+  wardrobe = true,
   grid = false,
   first = true;
 function localAction(a, i, t) {
@@ -30,7 +33,13 @@ import {
   roles,
   curses,
   heavyTurn,
-} from "./data.js?v=1af38244492d";
+  guardians,
+  guardianPower,
+  guardianStats,
+  guardianOpen,
+  wards,
+  furnishingSlots,
+} from "./data.js?v=0184bccb3628";
 const $ = (s) => document.querySelector(s),
   main = $("main"),
   music = $("audio");
@@ -81,6 +90,7 @@ async function action(a, i = 0, t) {
     if (!r.ok)
       return note("Проверьте запас жетонов, здоровье и введённое имя.");
     let data = await r.json();
+    const previous = p?.b;
     p = data.p;
     s = stats(p);
     if (first) {
@@ -96,8 +106,8 @@ async function action(a, i = 0, t) {
         view = "edit";
     }
     if (["go", "night", "fight", "leave"].includes(a)) grid = false;
-    if (a === "night") view = "";
-    if (a === "buy" && i >= 19) {
+    if (a === "night" || a === "guardian" || a === "leave") view = "";
+    if (a === "buy" && i >= 19 && i < 25) {
       view = "bag";
       wardrobe = true;
     }
@@ -110,7 +120,13 @@ async function action(a, i = 0, t) {
     if (a === "claim") note("Награда получена");
     if (a == "rest") view = "room";
     if (a == "buy")
-      note(i >= 19 ? "Костюм куплен и надет" : "Покупка в личных вещах");
+      note(
+        furnishingSlots.includes(items[i][5])
+          ? "Покупка установлена в палате"
+          : i >= 19
+            ? "Костюм куплен и надет"
+            : "Покупка в личных вещах",
+      );
     if (a == "edit")
       note(
         p.name +
@@ -118,7 +134,16 @@ async function action(a, i = 0, t) {
           roles[p.role][0] +
           " · Откройте лавку или выберите этаж",
       );
-    if (data.msg) note(data.msg);
+    if (a === "ward") view = "room";
+    if (previous?.guardian != null && a === "hit" && !p.b) {
+      result = {
+        id: previous.guardian,
+        won: p.kills[previous.guardian] > previous.rank,
+        msg: data.msg,
+      };
+      view = "prize";
+      note("");
+    } else if (data.msg) note(data.msg);
     render();
     if (a == "hit" && p.b) {
       $(".actor").classList.add("attack");
@@ -133,7 +158,7 @@ async function action(a, i = 0, t) {
 }
 const imageIds = [
     8, 9, 10, 11, 12, 13, 14, 15, 7, 3, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25,
-    26, 27, 28, 29, 30,
+    26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
   ],
   pic = (i, c = "") => '<img class="' + c + '" src="' + i + '.webp" alt="">',
   art = (i) => pic(imageIds[i]),
@@ -229,7 +254,8 @@ function stock(shop) {
   let ids = items
     .map((_, i) => i)
     .filter((i) => (shop ? items[i][4] : p.inv[i]));
-  if (shop) ids = ids.filter((i) => (wardrobe ? i >= 19 : i < 19));
+  if (shop)
+    ids = ids.filter((i) => (wardrobe ? i >= 19 && i < 25 : i < 19 || i >= 25));
   if (!ids.includes(sel)) sel = ids[0];
   let [name, lore, r, v, price, k] = items[sel],
     n = p.up[sel] || 0,
@@ -279,6 +305,12 @@ function stock(shop) {
         "Опыт за победу",
         "Урон",
         "Защита",
+        "Опыт за победу",
+        "Здоровье",
+        "Урон",
+        "Здоровье",
+        "Урон",
+        "Защита",
       ][k] +
       " +" +
       (v + n) +
@@ -296,7 +328,7 @@ function stock(shop) {
           : sel == 9
             ? btn("К нулевому этажу", "@map")
             : btn(
-                k == 5 || (k >= 8 && k < 12)
+                furnishingSlots.includes(k)
                   ? worn
                     ? "Убрать"
                     : "Установить"
@@ -330,6 +362,49 @@ function stock(shop) {
         : ""),
     true,
   );
+}
+const roomFile = (i) => (i ? "ward" + i : "r0");
+const layout = {
+  5: [48, 43, 19],
+  8: [35, 80, 40],
+  9: [46, 86, 24],
+  10: [91, 77, 51],
+  11: [68, 84, 17],
+  13: [13, 78, 40],
+  14: [60, 79, 24],
+  15: [78, 81, 35],
+  16: [28, 34, 14],
+  17: [50, 34, 14],
+  18: [72, 34, 14],
+};
+function furniture() {
+  return furnishingSlots
+    .filter((k) => p.eq[k] != null)
+    .map((k) => {
+      const [x, y] = p.positions[k] || layout[k],
+        h = layout[k][2];
+      return (
+        '<button aria-label="' +
+        items[p.eq[k]][0] +
+        '" data-a="piece" data-i="' +
+        k +
+        '" class="piece ' +
+        (k >= 16 ? "trophy " : "") +
+        (view === "arrange" && moving === k ? "picked" : "") +
+        '" style="left:' +
+        x +
+        "%;bottom:" +
+        (100 - y) +
+        "%;height:" +
+        h +
+        "%;z-index:" +
+        Math.floor(y) +
+        '">' +
+        art(p.eq[k]) +
+        "</button>"
+      );
+    })
+    .join("");
 }
 function panel() {
   switch (view) {
@@ -498,32 +573,160 @@ function panel() {
           btn("Навыки", "@skills") +
           btn("Бюро памяти", "@memory"),
       );
+    case "prize": {
+      const { id, won, msg } = result;
+      return popup(
+        won ? "Победа · " + guardians[id][0] : "Поражение",
+        '<div class="reward">' +
+          art(31 + id) +
+          "</div><p>" +
+          msg +
+          "</p>" +
+          (won
+            ? "<p>" +
+              items[31 + id][0] +
+              " · " +
+              wards[id + 1] +
+              "</p>" +
+              btn("Осмотреть палату", "@themes", id + 1, "primary")
+            : btn("Отдохнуть", "rest")) +
+          btn("Другие боссы", "@hunts"),
+      );
+    }
+    case "hunts":
+      return popup(
+        "Особые боссы",
+        guardians
+          .map(([name, place, _, __, hint], id) => {
+            const open = guardianOpen(p, id),
+              { hp, power } = guardianStats(p, id);
+            return (
+              '<div class="hunt" style="background-image:linear-gradient(90deg,#03030355,#030303ed 29%),url(arena' +
+              id +
+              '.webp)">' +
+              pic("p" + (6 + id)) +
+              "<div><b>" +
+              name +
+              " · " +
+              (p.kills[id] + 1) +
+              "</b><br><small>" +
+              place +
+              " · " +
+              hp +
+              " ОЗ · удар " +
+              power +
+              "</small><br>" +
+              hint +
+              "<br><small>" +
+              (p.kills[id]
+                ? "Трофей добыт · реванш"
+                : "Награда · " + wards[id + 1]) +
+              "</small></div>" +
+              btn(
+                open ? "В бой" : "Закрыто",
+                "guardian",
+                id,
+                "primary",
+                !open || p.hp < 2,
+              ) +
+              "</div>"
+            );
+          })
+          .join("") +
+          "<small>Для следующего босса победите предыдущего и пройдите ещё один сюжетный этаж.</small><br>" +
+          btn("К лифту", "@map") +
+          btn("Отдохнуть", "rest"),
+      );
+    case "decor":
+      return popup(
+        "Обустройство",
+        btn("Интерьеры", "@themes", p.ward, "primary") +
+          btn("Расстановка", "@arrange") +
+          btn("Боссы", "@hunts") +
+          "<p>Мебель · " +
+          coin +
+          p.g +
+          '</p><div class="catalog">' +
+          items
+            .map(([name, lore, r, v, g, k], i) => {
+              if (!furnishingSlots.includes(k)) return "";
+              const owned = p.inv[i],
+                active = p.eq[k] === i;
+              const stat = {
+                5: "ОЗ",
+                8: "ОЗ",
+                9: "ОЗ",
+                10: "опыта",
+                11: "урона",
+                13: "опыта",
+                14: "ОЗ",
+                15: "урона",
+                16: "ОЗ",
+                17: "урона",
+                18: "защиты",
+              }[k];
+              return btn(
+                art(i) +
+                  "<span>" +
+                  name +
+                  "<br><small>+" +
+                  v +
+                  " " +
+                  stat +
+                  (p.eq[k] != null && !active
+                    ? " · заменит " + items[p.eq[k]][0]
+                    : "") +
+                  "</small><br>" +
+                  (active
+                    ? "Убрать"
+                    : owned
+                      ? "Поставить"
+                      : g
+                        ? coin + g
+                        : guardians[i - 31][0]) +
+                  "</span>",
+                owned ? "equip" : "buy",
+                i,
+                active ? "selected" : "",
+                !owned && (!g || g > p.g),
+              );
+            })
+            .join("") +
+          "</div>" +
+          btn("В палату", "@room"),
+      );
     case "map":
       return popup(
         "Клетка лифта",
-        floors
-          .map((f, i) =>
-            i == 3 && !p.inv[9]
-              ? ""
-              : btn(
-                  pic([4, 9, 13, 3][i]) +
-                    (i == 3 ? "00" : "0" + (i + 1)) +
-                    "　" +
-                    f +
-                    "　<small>" +
-                    (i > p.stage
-                      ? "Закрыто"
-                      : i < p.stage
-                        ? "Пройдено"
-                        : "Исследовать") +
-                    "</small>",
-                  "go",
-                  i,
-                  "row " + (p.stage == i ? "primary" : ""),
-                  i > p.stage || p.hp < 2,
-                ),
-          )
-          .join("") +
+        btn(
+          "Особые боссы · " + p.kills.filter(Boolean).length + "/3",
+          "@hunts",
+          0,
+          "primary",
+        ) +
+          floors
+            .map((f, i) =>
+              i == 3 && !p.inv[9]
+                ? ""
+                : btn(
+                    pic([4, 9, 13, 3][i]) +
+                      (i == 3 ? "00" : "0" + (i + 1)) +
+                      "　" +
+                      f +
+                      "　<small>" +
+                      (i > p.stage
+                        ? "Закрыто"
+                        : i < p.stage
+                          ? "Пройдено"
+                          : "Исследовать") +
+                      "</small>",
+                    "go",
+                    i,
+                    "row " + (p.stage == i ? "primary" : ""),
+                    i > p.stage || p.hp < 2,
+                  ),
+            )
+            .join("") +
           (p.hp < 2
             ? btn("Восстановить силы", "rest")
             : "<small>Победите хранителя, чтобы подняться выше.</small>") +
@@ -649,9 +852,77 @@ function render() {
   let b = p.b,
     e = p.event,
     f = b?.f ?? e?.f,
-    room = view == "room",
+    room = ["room", "themes", "arrange", "decor"].includes(view),
     battle = !!(b || e);
-  main.className = view;
+  main.className =
+    b?.guardian != null ? (b.enraged ? "duelBoss enraged" : "duelBoss") : view;
+  const theme = view === "themes" ? preview : p.ward;
+  const backdrop =
+    b?.guardian != null
+      ? "arena" + b.guardian
+      : battle
+        ? "r" + ((f + 1) % 4)
+        : room
+          ? roomFile(theme)
+          : view === "shop" && !wardrobe
+            ? "curios"
+            : ["log", "memory", "jobs", "hunts"].includes(view)
+              ? "archive"
+              : "h";
+  main.style.setProperty("--scene", "url(" + backdrop + ".webp)");
+  if (view === "shop" && !wardrobe) main.classList.add("curios");
+  if (view === "themes") {
+    const unlocked = !preview || p.kills[preview - 1];
+    main.innerHTML =
+      '<div class="designer"><b>' +
+      wards[preview] +
+      "</b><br>" +
+      wards
+        .map((name, i) =>
+          btn(pic(roomFile(i)), "preview", i, i === preview ? "selected" : ""),
+        )
+        .join("") +
+      "<br>" +
+      (unlocked
+        ? btn("Выбрать", "ward", preview, "primary")
+        : btn("Победить · " + guardians[preview - 1][0], "@hunts")) +
+      btn("Назад", "@decor") +
+      "</div>";
+    return;
+  }
+  if (view === "arrange") {
+    const keys = furnishingSlots.filter((k) => p.eq[k] != null);
+    if (!keys.includes(moving)) moving = keys[0];
+    main.innerHTML =
+      '<div class="stage">' +
+      furniture() +
+      '</div><div class="designer"><small>' +
+      (keys.length
+        ? "Выберите предмет, затем место для его основания"
+        : "Сначала поставьте мебель") +
+      '</small><br><select aria-label="Предмет">' +
+      keys
+        .map(
+          (k) =>
+            '<option value="' +
+            k +
+            '" ' +
+            (k === moving ? "selected" : "") +
+            ">" +
+            items[p.eq[k]][0] +
+            "</option>",
+        )
+        .join("") +
+      "</select>" +
+      btn("Сброс", "tidy") +
+      btn("Готово", "@room", 0, "primary") +
+      "</div>";
+    $("select").onchange = (ev) => {
+      moving = Number(ev.target.value);
+      render();
+    };
+    return;
+  }
   if (view === "edit" && !battle) {
     main.innerHTML = actor(p.face) + panel();
     $(".actor").disabled = true;
@@ -662,14 +933,17 @@ function render() {
     );
     return;
   }
-  main.style.setProperty(
-    "--room",
-    "url(" + (battle ? "r" + ((f + 1) % 4) : room ? "r0" : "h") + ".webp)",
-  );
+  main.style.setProperty("--room", "var(--scene)");
   if (view === "shop" && wardrobe && sel < 19) sel = 19;
   main.innerHTML =
     "<header><small>Дом нулевого часа</small>" +
-    (battle ? floors[f] : room ? "Палата № " + p.id : "Приёмный зал") +
+    (b?.guardian != null
+      ? guardians[b.guardian][1]
+      : battle
+        ? floors[f]
+        : room
+          ? wards[theme]
+          : "Приёмный зал") +
     "</header>" +
     btn(
       '<span class="portrait" style="--pic:url(p' +
@@ -705,21 +979,26 @@ function render() {
       actor(b.face, "enemy", "intent") +
       '<div class="foe plate">' +
       b.name +
+      (b.guardian != null ? (b.enraged ? " · II" : " · I") : "") +
       bar(b.hp, b.max, "#962416") +
       "<b>" +
-      (heavyTurn(b) ? "Мощный удар" : "Атака") +
+      (heavyTurn(b)
+        ? ["Якорь", "Поклон", "Затмение"][b.guardian] || "Мощный удар"
+        : "Атака") +
       " · " +
-      b.power * (heavyTurn(b) ? 3 : 1) +
+      guardianPower(b) * (heavyTurn(b) ? 3 : 1) +
       "</b><br><small>" +
-      (b.night
-        ? curses[b.curse]
-        : b.team
-          ? "Вклад всех жильцов"
-          : b.f == 1
-            ? "Лечится при мощном ударе"
-            : b.f == 3
-              ? "Ослабляет разряд"
-              : "Парирование даёт заряд") +
+      (b.guardian != null
+        ? guardians[b.guardian][4]
+        : b.night
+          ? curses[b.curse]
+          : b.team
+            ? "Вклад всех жильцов"
+            : b.f == 1
+              ? "Лечится при мощном ударе"
+              : b.f == 3
+                ? "Ослабляет разряд"
+                : "Парирование даёт заряд") +
       '</small></div><div class="fight">' +
       btn("Удар", "hit", 0, "primary") +
       btn(b.block ? "Передышка" : "Парировать", "hit", 1, "", b.block) +
@@ -798,13 +1077,17 @@ function render() {
   else {
     if (room)
       main.innerHTML +=
-        [5, 8, 9, 10, 11]
-          .map((k) => (p.eq[k] ? pic(imageIds[p.eq[k]], "furn f" + k) : ""))
-          .join("") +
-        tag("Бюро памяти", "@memory", 48, 61, 73, 53) +
-        tag("Отдохнуть", "rest", 18, 47, 19, 37) +
-        tag("Обустройство", "@decor", 64, 40, 74, 40) +
-        tag("В холл", "@", 86, 65, 75, 68);
+        '<div class="stage">' +
+        furniture() +
+        "</div>" +
+        (view === "room"
+          ? '<div class="wardNav">' +
+            btn("Отдых", "rest") +
+            btn("Бюро памяти", "@memory") +
+            btn("Обустройство", "@decor", 0, "primary") +
+            btn("В холл", "@") +
+            "</div>"
+          : "");
     else if (!view)
       main.innerHTML +=
         '<div class="glow"></div>' +
@@ -836,7 +1119,25 @@ function render() {
 }
 main.onclick = async (ev) => {
   let el = ev.target.closest("[data-a]");
-  if (!el || busy) return;
+  if (busy) return;
+  if (
+    view === "arrange" &&
+    !el &&
+    moving != null &&
+    !ev.target.closest(".designer")
+  ) {
+    const r = $(".stage").getBoundingClientRect();
+    const x = Math.min(
+      95,
+      Math.max(5, Math.round(((ev.clientX - r.left) * 100) / r.width)),
+    );
+    const y = Math.min(
+      92,
+      Math.max(25, Math.round(((ev.clientY - r.top) * 100) / r.height)),
+    );
+    return action("place", moving, [x, y]);
+  }
+  if (!el) return;
   let a = el.dataset.a,
     i = Number(el.dataset.i || 0);
   if (a == "sound") {
@@ -872,17 +1173,20 @@ main.onclick = async (ev) => {
     wardrobe = true;
     sel = 19;
   }
-  if (a == "@decor") {
-    wardrobe = false;
-    sel =
-      [8, 13, 14, 15, 18].find((j) => p.inv[j] && !p.eq[items[j][5]]) ??
-      [8, 13, 14, 15, 18].find((j) => !p.inv[j]) ??
-      8;
-    view = p.inv[sel] ? "bag" : "shop";
+  if (a === "piece") {
+    moving = i;
     render();
     return;
   }
+  if (a === "preview") {
+    preview = i;
+    render();
+    return;
+  }
+  if (a === "@themes") preview = i;
   if (a == "status") return note("Урон " + s.atk + " · Защита " + s.def);
+  if (a === "intent" && p.b?.guardian != null)
+    return note(guardians[p.b.guardian][4]);
   if (a == "intent") return note(roles[p.role][1] + " · " + roles[p.role][2]);
   if (
     a === "edit" &&

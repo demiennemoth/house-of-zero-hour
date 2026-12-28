@@ -1,4 +1,17 @@
-import { stats, items, enemies, quests, heavyTurn, roles } from "./data.js?v=1af38244492d";
+import {
+  stats,
+  items,
+  enemies,
+  quests,
+  heavyTurn,
+  roles,
+  guardians,
+  guardianPower,
+  guardianStats,
+  guardianOpen,
+  wards,
+  furnishingSlots,
+} from "./data.js?v=0184bccb3628";
 const fresh = () => ({
   name: "Безымянный",
   face: 0,
@@ -52,6 +65,14 @@ function play(p, a, i, t, all, db) {
   p.moves ??= 0;
   p.night ??= 0;
   p.repairs ??= 0;
+  p.kills ??= [0, 0, 0];
+  p.ward ??= 0;
+  p.positions ??= {};
+  if (!p.welcome) {
+    p.inv[25] = 1;
+    p.eq[13] = 25;
+    p.welcome = true;
+  }
   const coat = p.eq[12];
 
   let { max, atk, def, pts } = stats(p),
@@ -82,6 +103,8 @@ function play(p, a, i, t, all, db) {
     check(i != 1 || !b.block);
     b.block = i == 1;
     let heavy = heavyTurn(b);
+    const power = guardianPower(b);
+    const cut = b.guardian === 2 && b.enraged && i === 2;
     if (i === 3) {
       check(!b.used && (p.role !== 2 || p.hp > 10));
       b.used = true;
@@ -98,7 +121,10 @@ function play(p, a, i, t, all, db) {
     );
     if (i === 3) d += p.skill[3] * 6 + (coat === 24 ? 18 : 0);
     b.focus = i == 2 ? 0 : Math.min(2, b.focus + 1);
-    if (b.f == 1 && !b.team && heavy && i != 1)
+    if (b.guardian === 1 && heavy && i !== 2)
+      b.hp = Math.min(b.max, b.hp + (b.enraged ? 24 : 12));
+    if (b.guardian === 2 && b.enraged && i === 0) d = Math.ceil(d / 2);
+    if (b.guardian == null && b.f == 1 && !b.team && heavy && i != 1)
       b.hp = Math.min(b.max, b.hp + 8);
     if (b.f == 3 && i == 2) d = Math.round(d * 0.7);
     if (b.team) {
@@ -115,6 +141,18 @@ function play(p, a, i, t, all, db) {
           ? 110
           : 22 + b.f * 9 + (b.bonus || 0) + (p.ending == 2 ? 7 : 0),
         x = (b.team ? 90 : 32 + b.f * 10) + (p.eq[10] ? 5 : 0);
+      if (p.eq[13] != null) x += items[p.eq[13]][3];
+      if (b.guardian != null) {
+        const id = b.guardian;
+        g += 34 + 12 * p.kills[id];
+        x += 32 + 10 * p.kills[id];
+        if (!p.kills[id]) {
+          p.inv[31 + id] = 1;
+          p.eq[16 + id] = 31 + id;
+          msg += " · Открыта палата «" + wards[id + 1] + "»";
+        }
+        p.kills[id]++;
+      }
       if (b.solved) p.repairs++;
       if (coat === 20) g += 9;
       if (b.night) {
@@ -138,7 +176,7 @@ function play(p, a, i, t, all, db) {
         p.rating += 10;
         p.lastDuel = b.target;
         p.lastTime = Date.now();
-      } else if (!b.team && !b.night) {
+      } else if (!b.team && !b.night && b.guardian == null) {
         if (b.f == p.stage) p.stage++;
         if (b.f == 2 && !p.inv[9]) {
           p.inv[9] = 1;
@@ -156,9 +194,14 @@ function play(p, a, i, t, all, db) {
     }
     let loss = Math.max(
       0,
-      b.power * (heavy ? 3 : 1) - def - (i == 1 ? b.power * 3 : 0),
+      power * (heavy ? 3 : 1) - def - (i == 1 ? power * 3 : 0),
     );
-    if (i === 3 && p.role === 1) loss = 0;
+    if (cut || (i === 3 && p.role === 1)) loss = 0;
+    if (b.guardian != null && !b.enraged && b.hp <= b.max / 2) {
+      b.enraged = true;
+      if (b.guardian === 0) b.phaseStart = b.turn + 1;
+      msg += " · Вторая фаза";
+    }
     if (heavy && coat === 23) loss = Math.max(0, loss - 12);
     if (loss && b.curse === 0) b.hp = Math.min(b.max, b.hp + 6);
     p.hp -= loss;
@@ -237,6 +280,44 @@ function play(p, a, i, t, all, db) {
       p.role = Math.floor(i / 72);
       p.created = true;
       break;
+    case "guardian": {
+      check(guardians[i] && guardianOpen(p, i) && p.hp > 1);
+      const { hp, power } = guardianStats(p, i);
+      p.b = {
+        guardian: i,
+        rank: p.kills[i],
+        f: i,
+        name: guardians[i][0],
+        face: 6 + i,
+        max: hp,
+        hp,
+        power,
+        turn: 0,
+        focus: coat === 21 ? 1 : 0,
+      };
+      break;
+    }
+    case "ward":
+      check(wards[i] && (i === 0 || p.kills[i - 1] > 0));
+      p.ward = i;
+      break;
+    case "place":
+      check(
+        furnishingSlots.includes(i) &&
+          p.eq[i] != null &&
+          Array.isArray(t) &&
+          t.length === 2 &&
+          t.every(Number.isInteger) &&
+          t[0] >= 5 &&
+          t[0] <= 95 &&
+          t[1] >= 25 &&
+          t[1] <= 92,
+      );
+      p.positions[i] = t;
+      break;
+    case "tidy":
+      p.positions = {};
+      break;
     case "rest":
       p.hp = max;
       return "Вы проспали чужую смену.";
@@ -244,7 +325,10 @@ function play(p, a, i, t, all, db) {
       check(it?.[4] && (!p.inv[i] || i == 1));
       pay(it[4]);
       p.inv[i]++;
-      if (it[5] === 12) p.eq[12] = i;
+      if (it[5] === 12 || furnishingSlots.includes(it[5])) {
+        p.eq[it[5]] = i;
+        heal(0);
+      }
       break;
     case "equip":
       check(p.inv[i] && i != 1 && i != 9);

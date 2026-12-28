@@ -13,3 +13,11 @@ for i in {0..5}; do
 done
 convert generated_images/exec-dc04* -quality 88 docs/intake.webp
 convert generated_images/exec-be03* -crop 3x1@ +repage -resize 260 -quality 91 docs/role%d.webp
+convert generated_images/exec-2e19* -crop 2x2@ +repage -shave 5x5 -quality 91 -scene 1 docs/ward%d.webp
+mv docs/ward4.webp docs/curios.webp
+convert generated_images/exec-2235* -crop 2x2@ +repage -shave 5x5 -quality 91 docs/arena%d.webp
+mv docs/arena3.webp docs/archive.webp
+convert generated_images/exec-ce92* -crop 3x3@ +repage -bordercolor black -border 1 -alpha set -channel RGBA -fuzz 6% -fill none -draw 'color 0,0 floodfill' -trim +repage -resize 390x480 -scene 31 docs/%d.webp
+convert generated_images/exec-c8f2* -crop 3x1@ +repage -bordercolor black -border 1 -alpha set -channel RGBA -fuzz 6% -fill none -draw 'color 0,0 floodfill' -trim +repage -resize 660 -quality 90 -scene 6 docs/p%d.webp
+convert generated_images/exec-c8f2* -crop 648x724+0+0 +repage -bordercolor black -border 1 -alpha set -channel RGBA -fuzz 6% -fill none -draw 'color 0,0 floodfill' -trim +repage -quality 90 docs/p6.webp
+convert generated_images/exec-c8f2* -crop 792x724+656+0 +repage -bordercolor black -border 1 -alpha set -channel RGBA -fuzz 6% -fill none -draw 'color 0,0 floodfill' -trim +repage -resize 660 -quality 90 docs/p7.webp
